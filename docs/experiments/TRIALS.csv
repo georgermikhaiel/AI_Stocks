@@ -1,0 +1,2 @@
+trial_id,date,experiment,config_hash,git_commit,data_version,horizon,model,metric_primary,value,ci_low,ci_high,notes
+E00-1,2026-12-05,E00,descriptive,uncommitted,sha256:9ca94340,1|5|15|30|60|120|390,none,breakeven_accuracy,see csv,,,descriptive only; not a model trial

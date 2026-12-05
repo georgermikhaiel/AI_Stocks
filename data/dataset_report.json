@@ -1,0 +1,286 @@
+{
+  "sha256": "9ca9434070aa05c9cc696e9d952ddae930af7fdb0b72a548827b57cab7890970",
+  "rows_total": 11502572,
+  "symbols": [
+    "AAPL",
+    "AMZN",
+    "BAC",
+    "COST",
+    "CVX",
+    "DIA",
+    "EEM",
+    "GOOG",
+    "IWM",
+    "JNJ",
+    "JPM",
+    "META",
+    "MSFT",
+    "NVDA",
+    "QQQ",
+    "SPY",
+    "TSLA",
+    "UNH",
+    "WMT",
+    "XLB",
+    "XLE",
+    "XLF",
+    "XLI",
+    "XLK",
+    "XLP",
+    "XLRE",
+    "XLU",
+    "XLV",
+    "XLY",
+    "XOM"
+  ],
+  "n_symbols": 30,
+  "first_ts_utc": "2023-04-03 11:00:00+00:00",
+  "last_ts_utc": "2026-11-13 23:59:00+00:00",
+  "rtype_values": [
+    33
+  ],
+  "publisher_ids": [
+    95
+  ],
+  "symbols_with_multiple_instrument_ids": [],
+  "duplicate_symbol_ts": 0,
+  "ohlc_violations": 0,
+  "rows_regular_session": 10408704,
+  "n_sessions": 909,
+  "sessions_spy_bars_lt_390": [
+    {
+      "date": "2023-07-03",
+      "spy_bars": 220,
+      "last_minute": 808
+    },
+    {
+      "date": "2023-11-24",
+      "spy_bars": 223,
+      "last_minute": 797
+    },
+    {
+      "date": "2024-07-03",
+      "spy_bars": 229,
+      "last_minute": 835
+    },
+    {
+      "date": "2024-10-21",
+      "spy_bars": 389,
+      "last_minute": 959
+    },
+    {
+      "date": "2024-11-29",
+      "spy_bars": 229,
+      "last_minute": 832
+    },
+    {
+      "date": "2024-12-24",
+      "spy_bars": 239,
+      "last_minute": 831
+    },
+    {
+      "date": "2025-07-03",
+      "spy_bars": 234,
+      "last_minute": 959
+    },
+    {
+      "date": "2025-11-28",
+      "spy_bars": 226,
+      "last_minute": 839
+    },
+    {
+      "date": "2025-12-24",
+      "spy_bars": 222,
+      "last_minute": 793
+    }
+  ],
+  "dev_first_session": "2023-04-03",
+  "dev_last_session": "2026-07-09",
+  "holdout_first_session": "2026-07-10",
+  "holdout_last_session": "2026-11-13",
+  "n_dev_sessions": 819,
+  "dev_rth_rows": 9375836,
+  "dev_rth_coverage_per_symbol": [
+    {
+      "symbol": "DIA",
+      "rth_bars": 273053,
+      "median_1m_volume": 265.0,
+      "coverage_vs_spy": 0.8584
+    },
+    {
+      "symbol": "XLRE",
+      "rth_bars": 287076,
+      "median_1m_volume": 845.0,
+      "coverage_vs_spy": 0.9024
+    },
+    {
+      "symbol": "EEM",
+      "rth_bars": 290241,
+      "median_1m_volume": 3068.0,
+      "coverage_vs_spy": 0.9124
+    },
+    {
+      "symbol": "COST",
+      "rth_bars": 299599,
+      "median_1m_volume": 119.0,
+      "coverage_vs_spy": 0.9418
+    },
+    {
+      "symbol": "XLY",
+      "rth_bars": 310218,
+      "median_1m_volume": 534.0,
+      "coverage_vs_spy": 0.9752
+    },
+    {
+      "symbol": "XLB",
+      "rth_bars": 311899,
+      "median_1m_volume": 750.0,
+      "coverage_vs_spy": 0.9805
+    },
+    {
+      "symbol": "UNH",
+      "rth_bars": 312466,
+      "median_1m_volume": 368.0,
+      "coverage_vs_spy": 0.9823
+    },
+    {
+      "symbol": "XLK",
+      "rth_bars": 312933,
+      "median_1m_volume": 698.0,
+      "coverage_vs_spy": 0.9837
+    },
+    {
+      "symbol": "XLF",
+      "rth_bars": 314125,
+      "median_1m_volume": 5664.0,
+      "coverage_vs_spy": 0.9875
+    },
+    {
+      "symbol": "XLP",
+      "rth_bars": 314374,
+      "median_1m_volume": 1626.0,
+      "coverage_vs_spy": 0.9883
+    },
+    {
+      "symbol": "XLU",
+      "rth_bars": 316067,
+      "median_1m_volume": 1769.0,
+      "coverage_vs_spy": 0.9936
+    },
+    {
+      "symbol": "JNJ",
+      "rth_bars": 316160,
+      "median_1m_volume": 584.0,
+      "coverage_vs_spy": 0.9939
+    },
+    {
+      "symbol": "XLI",
+      "rth_bars": 316453,
+      "median_1m_volume": 1220.0,
+      "coverage_vs_spy": 0.9948
+    },
+    {
+      "symbol": "XLV",
+      "rth_bars": 316666,
+      "median_1m_volume": 1438.0,
+      "coverage_vs_spy": 0.9955
+    },
+    {
+      "symbol": "CVX",
+      "rth_bars": 316954,
+      "median_1m_volume": 667.0,
+      "coverage_vs_spy": 0.9964
+    },
+    {
+      "symbol": "JPM",
+      "rth_bars": 317033,
+      "median_1m_volume": 750.0,
+      "coverage_vs_spy": 0.9966
+    },
+    {
+      "symbol": "BAC",
+      "rth_bars": 317354,
+      "median_1m_volume": 3960.0,
+      "coverage_vs_spy": 0.9976
+    },
+    {
+      "symbol": "WMT",
+      "rth_bars": 317462,
+      "median_1m_volume": 1141.0,
+      "coverage_vs_spy": 0.998
+    },
+    {
+      "symbol": "XLE",
+      "rth_bars": 317698,
+      "median_1m_volume": 2480.0,
+      "coverage_vs_spy": 0.9987
+    },
+    {
+      "symbol": "GOOG",
+      "rth_bars": 317806,
+      "median_1m_volume": 1818.0,
+      "coverage_vs_spy": 0.999
+    },
+    {
+      "symbol": "META",
+      "rth_bars": 317779,
+      "median_1m_volume": 1037.0,
+      "coverage_vs_spy": 0.999
+    },
+    {
+      "symbol": "XOM",
+      "rth_bars": 317781,
+      "median_1m_volume": 1461.0,
+      "coverage_vs_spy": 0.999
+    },
+    {
+      "symbol": "IWM",
+      "rth_bars": 317938,
+      "median_1m_volume": 3302.0,
+      "coverage_vs_spy": 0.9995
+    },
+    {
+      "symbol": "MSFT",
+      "rth_bars": 317970,
+      "median_1m_volume": 1715.0,
+      "coverage_vs_spy": 0.9996
+    },
+    {
+      "symbol": "AAPL",
+      "rth_bars": 318049,
+      "median_1m_volume": 3857.0,
+      "coverage_vs_spy": 0.9998
+    },
+    {
+      "symbol": "AMZN",
+      "rth_bars": 318051,
+      "median_1m_volume": 3807.0,
+      "coverage_vs_spy": 0.9998
+    },
+    {
+      "symbol": "QQQ",
+      "rth_bars": 318059,
+      "median_1m_volume": 3153.0,
+      "coverage_vs_spy": 0.9998
+    },
+    {
+      "symbol": "SPY",
+      "rth_bars": 318111,
+      "median_1m_volume": 4770.0,
+      "coverage_vs_spy": 1.0
+    },
+    {
+      "symbol": "NVDA",
+      "rth_bars": 318213,
+      "median_1m_volume": 7855.0,
+      "coverage_vs_spy": 1.0003
+    },
+    {
+      "symbol": "TSLA",
+      "rth_bars": 318248,
+      "median_1m_volume": 4589.0,
+      "coverage_vs_spy": 1.0004
+    }
+  ],
+  "holdout_rows_all_hours": 1089762
+}

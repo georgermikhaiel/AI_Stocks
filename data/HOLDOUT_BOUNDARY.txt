@@ -1,0 +1,2 @@
+Protected holdout: final 90 sessions, 2026-07-10 .. 2026-11-13 inclusive.
+Do not load data/holdout_locked/ for development, selection or tuning.

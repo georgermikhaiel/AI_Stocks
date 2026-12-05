@@ -1,0 +1,8 @@
+.venv/
+data/raw/*.zst
+data/processed/
+data/holdout_locked/
+__pycache__/
+.DS_Store
+*.parquet
+data/raw/manifest.json
