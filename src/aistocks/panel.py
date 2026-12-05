@@ -42,7 +42,10 @@ class Panel:
         return self.close.shape
 
     def subset(self, session_idx) -> "Panel":
+        """Contiguous sessions only: features treat index s-1 as the previous trading session."""
         i = np.asarray(session_idx)
+        if len(i) > 1 and not np.all(np.diff(i) == 1):
+            raise ValueError("Panel.subset requires contiguous, increasing session indices")
         return Panel(
             [self.dates[j] for j in i], list(self.symbols), self.n_bars[i],
             self.open[i], self.high[i], self.low[i], self.close[i], self.volume[i],
@@ -61,6 +64,9 @@ def build_panel(df: pl.DataFrame, sessions: list[Session], symbols: list[str]) -
     sym_index = {s: i for i, s in enumerate(symbols)}
     n_bars = np.array([s.n_bars for s in sessions], dtype=np.int64)
 
+    tz = getattr(df.schema["ts_utc"], "time_zone", None)
+    if tz != "UTC":
+        raise ValueError(f"ts_utc must be a UTC-aware datetime, got time_zone={tz}")
     dup = df.height - df.unique(["symbol", "ts_utc"]).height
     if dup:
         raise ValueError(f"{dup} duplicate (symbol, ts_utc) rows")

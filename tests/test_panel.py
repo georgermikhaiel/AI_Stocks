@@ -73,3 +73,13 @@ def test_ffill_oracle_and_no_cross_session_fill(dst_sessions):
     np.testing.assert_array_equal(st[0, :6, 0], [0, 1, 2, 0, 1, 2])
     assert np.isnan(cff[1, :2, 0]).all() and cff[1, 2, 0] == 3.0  # session 1 does not inherit session 0
     assert np.isnan(st[1, 0, 0])
+
+
+def test_rejects_naive_timestamps_and_noncontiguous_subset(dst_sessions, panel_full):
+    d = dst_sessions[0].date
+    naive = _df([_one(d, 600)]).with_columns(pl.col("ts_utc").dt.replace_time_zone(None))
+    with pytest.raises(ValueError, match="UTC"):
+        build_panel(naive, dst_sessions, ["AAA"])
+    with pytest.raises(ValueError, match="contiguous"):
+        panel_full.subset([0, 2])
+    assert panel_full.subset([1, 2, 3]).shape[0] == 3

@@ -130,9 +130,24 @@ def test_block_bootstrap_widens_for_autocorrelated_series():
     assert (hi2 - lo2) > 1.8 * (hi1 - lo1)  # theory: sqrt((1+.8)/(1-.8)) = 3x
 
 
+def test_bootstrap_ci_coverage_ar1():
+    """Coverage on DEPENDENT data (review finding: coverage was only measured for iid)."""
+    rng = np.random.default_rng(7)
+    phi, n, hits, n_sim = 0.5, 500, 0, 150
+    for i in range(n_sim):
+        e = rng.normal(size=n + 50)
+        x = np.empty(n + 50); x[0] = e[0]
+        for t_ in range(1, n + 50):
+            x[t_] = phi * x[t_ - 1] + e[t_]
+        _, lo, hi = bootstrap_mean_ci(x[50:], mean_block=20, n_boot=400, seed=i)
+        hits += lo <= 0.0 <= hi
+    assert 0.85 <= hits / n_sim <= 0.99
+
+
 def test_sharpe_oracles():
     r = np.array([0.01, -0.01, 0.02, 0.0])
-    assert sharpe(r, 252) == pytest.approx(r.mean() / r.std(ddof=1) * np.sqrt(252))
+    # mean 0.005, sample sd = sqrt(((.005)^2+(.015)^2+(.015)^2+(.005)^2)/3) = sqrt(0.0005/3)
+    assert sharpe(r, 1) == pytest.approx(0.005 / np.sqrt(0.0005 / 3))
     assert sharpe_se_iid(0.0, 1.0) == pytest.approx(1.0)
     assert sharpe_se_iid(0.0, 4.0) == pytest.approx(0.5)
     assert sharpe_se_iid(1.0, 1.0, 252) == pytest.approx(np.sqrt(1 + 1 / 504))

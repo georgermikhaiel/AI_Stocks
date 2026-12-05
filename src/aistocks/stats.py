@@ -45,7 +45,10 @@ def bootstrap_mean_ci(x: np.ndarray, mean_block: float = 10, n_boot: int = 2000,
 def sharpe(returns: np.ndarray, periods_per_year: float) -> float:
     r = np.asarray(returns, float)
     sd = r.std(ddof=1)
-    return float(r.mean() / sd * np.sqrt(periods_per_year)) if sd > 0 else float("nan")
+    # Floating-point noise makes the sd of a constant series ~1e-18 rather than 0; treat as undefined.
+    if not np.isfinite(sd) or sd <= 1e-12 * max(1.0, float(np.abs(r).max(initial=0.0))):
+        return float("nan")
+    return float(r.mean() / sd * np.sqrt(periods_per_year))
 
 
 def sharpe_se_iid(sr_annual: float, years: float, periods_per_year: float = 252) -> float:

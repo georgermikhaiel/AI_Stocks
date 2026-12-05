@@ -1,9 +1,11 @@
 """Forward-return labels with a realistic entry.
 
 A decision at slot k (made at 09:30+k+1, see panel.py) cannot trade at the close of bar k.
-Entry is the open of the first observed bar at slot >= k+1, provided it occurs within `tol`
-slots; exit is the open of the first observed bar at slot >= k+1+h within `tol` slots.
-`h="close"` exits at the forward-filled close of the session's last regular bar.
+Entry: the open of the first observed bar at slot e >= k+1, provided e - (k+1) <= `tol`.
+Exit (fixed h): the price as of clock time e+h, measured from the ACTUAL entry so every label
+spans exactly h minutes: the open of bar e+h if it traded, else the last trade before it
+(forward-filled close of bar e+h-1). Requires e+h <= n_bars-1 (exit inside the session).
+`h="close"`: exit at the forward-filled close of the session's last regular bar.
 Labels never cross a session boundary. Unavailable -> NaN.
 """
 from __future__ import annotations
@@ -48,6 +50,14 @@ def forward_log_return(p: Panel, h: int | str, tol: int = 5) -> tuple[np.ndarray
         return label, entry_slot, exit_slot
     if not isinstance(h, int) or h < 1:
         raise ValueError("h must be a positive int or 'close'")
-    exit_px, exit_slot = _fill_at(p, nxt, k + 1 + h, tol)
-    ok = (entry_slot >= 0) & (exit_slot >= 0)
-    return np.where(ok, np.log(exit_px / entry_px), np.nan), np.where(ok, entry_slot, -1), np.where(ok, exit_slot, -1)
+    cff, _ = ffill_close(p)
+    x = np.where(entry_slot >= 0, entry_slot + h, M)
+    ok = (entry_slot >= 0) & (x <= (p.n_bars - 1)[:, None, None])
+    xc = np.minimum(x, M - 1)
+    open_x = np.take_along_axis(p.open, xc, axis=1)
+    obs_x = np.take_along_axis(p.observed, xc, axis=1)
+    prev_close = np.take_along_axis(cff, np.maximum(xc - 1, 0), axis=1)
+    exit_px = np.where(obs_x, open_x, prev_close)
+    ok &= np.isfinite(exit_px)
+    return (np.where(ok, np.log(exit_px / entry_px), np.nan), np.where(ok, entry_slot, -1),
+            np.where(ok, x, -1))

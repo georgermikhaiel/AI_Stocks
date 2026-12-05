@@ -133,7 +133,15 @@ def test_label_missing_bar_tolerance():
         p.observed[0, j, 0] = False
         p.open[0, j, 0] = p.close[0, j, 0] = np.nan
     lab, es, xs = forward_log_return(p, 5, tol=5)
-    assert es[0, 10, 0] == 13 and xs[0, 10, 0] == 16
+    assert es[0, 10, 0] == 13 and xs[0, 10, 0] == 18  # horizon measured from the actual entry
+    assert lab[0, 10, 0] == pytest.approx(np.log(p.open[0, 18, 0] / p.open[0, 13, 0]))
+    # exit bar missing -> last trade before the exit time (close of slot 17)
+    p.observed[0, 18, 0] = False; p.open[0, 18, 0] = p.close[0, 18, 0] = np.nan
+    lab, es, xs = forward_log_return(p, 5, tol=5)
+    assert lab[0, 10, 0] == pytest.approx(np.log(p.close[0, 17, 0] / p.open[0, 13, 0]))
+    # h smaller than the entry slide must not collapse to a zero-length label (review finding)
+    lab1, es1, xs1 = forward_log_return(p, 1, tol=5)
+    assert xs1[0, 10, 0] == es1[0, 10, 0] + 1 and lab1[0, 10, 0] != 0.0
     lab2, es2, _ = forward_log_return(p, 5, tol=1)
     assert es2[0, 10, 0] == -1 and np.isnan(lab2[0, 10, 0])
 
@@ -143,11 +151,31 @@ def test_label_missing_bar_tolerance():
 def test_labels_use_only_strict_future(panel_gappy, data):
     """Entry is always after the decision slot, and perturbing the past/present does not change labels."""
     p = panel_gappy
-    for h in (5, 30, "close"):
+    for h in (1, 5, 30, "close"):
         lab, es, xs = forward_log_return(p, h)
         valid = np.isfinite(lab)
         k = np.broadcast_to(np.arange(p.shape[1])[None, :, None], lab.shape)
         assert (es[valid] > k[valid]).all() and (xs[valid] >= es[valid]).all()
+        assert (es[valid] - (k[valid] + 1) <= 5).all()  # entry slide within tol
+        if h != "close":
+            assert (xs[valid] - es[valid] == h).all()  # exact clock-time horizon
+    # perturbing everything up to and including slot k (prices AND bar existence) leaves labels at k unchanged
+    s_ = data.draw(st.integers(0, p.shape[0] - 1))
+    k_ = data.draw(st.integers(0, int(p.n_bars[s_]) - 2))
+    q = clone(p)
+    rng = np.random.default_rng(k_ + 1)
+    past = np.zeros(p.shape, bool); past[s_, : k_ + 1] = True; past[:s_] = True
+    flip = past & (rng.random(p.shape) < 0.3)
+    q.observed[flip] = ~q.observed[flip]
+    fac = np.exp(rng.normal(0, 0.05, p.shape))
+    for name in ("open", "high", "low", "close"):
+        arr = getattr(q, name)
+        arr[past] = (np.nan_to_num(arr, nan=100.0) * fac)[past]
+        arr[past & ~q.observed] = np.nan
+    for h in (1, 15, 60, "close"):
+        a0, _, _ = forward_log_return(p, h)
+        a1, _, _ = forward_log_return(q, h)
+        np.testing.assert_array_equal(a0[s_, k_], a1[s_, k_])
     s = data.draw(st.integers(0, p.shape[0] - 1))
     k = data.draw(st.integers(0, int(p.n_bars[s]) - 2))
     q = clone(p)

@@ -29,13 +29,14 @@ class Split:
 SPLITS: tuple[Split, ...] = (
     Split("WMT", dt.date(2024, 2, 26), 3.0, "Walmart 3-for-1 split; confirmed by 1/3 overnight gap in data"),
     Split("NVDA", dt.date(2024, 6, 10), 10.0, "NVIDIA 10-for-1 split; confirmed by 1/10 overnight gap in data"),
-    # The following five were detected from the data (exact 1/2 overnight gaps on the same day).
-    # Ratio and date to be confirmed against State Street / Select Sector SPDR notices.
-    Split("XLB", dt.date(2025, 12, 5), 2.0, "data-detected 2:1, to confirm with issuer notice"),
-    Split("XLE", dt.date(2025, 12, 5), 2.0, "data-detected 2:1, to confirm with issuer notice"),
-    Split("XLK", dt.date(2025, 12, 5), 2.0, "data-detected 2:1, to confirm with issuer notice"),
-    Split("XLU", dt.date(2025, 12, 5), 2.0, "data-detected 2:1, to confirm with issuer notice"),
-    Split("XLY", dt.date(2025, 12, 5), 2.0, "data-detected 2:1, to confirm with issuer notice"),
+    # Detected in the data (exact 1/2 overnight gaps) and matched to State Street's 2025-11-20 announcement of
+    # 2-for-1 splits for five Select Sector SPDR ETFs (record 12/02, payable 12/04, split-adjusted trading 12/05):
+    # https://www.businesswire.com/news/home/20251120957218/en/ (found via search; the page itself was not fetched).
+    Split("XLB", dt.date(2025, 12, 5), 2.0, "State Street 2025-11-20 announcement; 1/2 gap in data"),
+    Split("XLE", dt.date(2025, 12, 5), 2.0, "State Street 2025-11-20 announcement; 1/2 gap in data"),
+    Split("XLK", dt.date(2025, 12, 5), 2.0, "State Street 2025-11-20 announcement; 1/2 gap in data"),
+    Split("XLU", dt.date(2025, 12, 5), 2.0, "State Street 2025-11-20 announcement; 1/2 gap in data"),
+    Split("XLY", dt.date(2025, 12, 5), 2.0, "State Street 2025-11-20 announcement; 1/2 gap in data"),
 )
 
 
