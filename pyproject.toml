@@ -1,0 +1,19 @@
+[project]
+name = "aistocks"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["polars", "pyarrow", "numpy", "scipy", "exchange_calendars", "zstandard"]
+
+[project.optional-dependencies]
+dev = ["pytest", "hypothesis"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["data: needs the local Databento development parquet (skipped if absent)"]

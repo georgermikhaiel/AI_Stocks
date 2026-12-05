@@ -37,13 +37,13 @@ Script: `scripts/verify_and_split.py` → `data/dataset_report.json`. I looked o
 ## 2. Feasibility: an honest assessment
 
 ### 2.1 Why this is hard
-- **Market efficiency, adaptively.** Predictability exists, but it is small, unstable over time, and gets competed away (Lo's *Adaptive Markets Hypothesis*, 2004). After academic publication, anomaly returns fall by about 58% on average (McLean & Pontiff, 2016, *J. Finance*). Most published anomalies do not replicate once microcaps are handled properly (Hou, Xue & Zhang, 2020, *RFS*).
-- **Signal-to-noise.** Monthly stock-return R² from the best machine-learning models in the most cited study is **~0.4%**, and the gains come mostly from small, illiquid stocks (Gu, Kelly & Xiu, 2020, *RFS*). Your universe is the opposite: mega-cap and hyper-liquid.
-- **Speed of convergence.** For liquid NYSE stocks, predictability from order imbalance is largely gone within about 5–60 minutes (Chordia, Roll & Subrahmanyam, 2005, *JFE*). Whatever exists at 1–5 minutes is harvested by firms with co-location, full order-book data and sub-millisecond execution.
+- **Market efficiency, adaptively.** Predictability exists, but it is small, unstable over time, and gets competed away (Lo's *Adaptive Markets Hypothesis*, 2004). Anomaly returns are about 26% lower out of sample and about 58% lower after academic publication (McLean & Pontiff, 2016, *J. Finance*). The 26% is the upper bound on data-mining bias; the further drop is attributed to publication. Most published anomalies do not replicate once microcaps are handled properly (Hou, Xue & Zhang, 2020, *RFS*).
+- **Signal-to-noise.** Monthly stock-return R² from the best machine-learning model in the most cited study is **~0.4%** (Gu, Kelly & Xiu, 2020, *RFS*). Their forecast fit is *not* confined to small stocks: R² is about 0.5–0.7% among the largest 1,000. However, *trading profits* from ML signals concentrate in hard-to-arbitrage stocks, and they shrink sharply with value-weighting, excluding microcaps, and costs (Avramov, Cheng & Metzker, 2023, *Management Science*). Your universe is mega-cap and hyper-liquid, at the hard end of this.
+- **Speed of convergence.** For 150 large NYSE stocks (1996–2002), order imbalance predicts returns at very short horizons, but prices adjust within roughly 5–60 minutes, and the effect weakened over the sample (Chordia, Roll & Subrahmanyam, 2005, *JFE*). The data is old, but markets have only become faster since. Whatever exists at 1–5 minutes is harvested by firms with co-location, full order-book data and sub-millisecond execution.
 - **Nonstationarity.** Return distributions are heavy-tailed, volatility clusters, and relationships between assets drift (Cont, 2001, *Quant. Finance*). A model fitted on 2023–2026 is fitted to essentially **one macro regime** (a post-2022 bull market with sharp shocks in Aug 2024 and Apr 2025). It has never seen a bear market.
 - **Costs dominate at short horizons.** Many anomalies stop being profitable after costs (Novy-Marx & Velikov, 2016, *RFS*). See §4.3 for your data.
-- **Retail outcomes.** In Taiwan, fewer than 1% of day traders show predictable, persistent profitability net of fees (Barber, Lee, Liu & Odean, 2014, *J. Financial Markets*). Among Brazilian futures day traders who persisted for 300+ days, 97% lost money (Chague, De-Losso & Giovannetti, 2019 working paper).
-- **Forecasting is not investing.** In the M6 live financial competition (2022–23, ~100 assets), participants struggled to beat the market, and the link between forecast skill and investment returns was weak (Makridakis et al., 2025, *IJF* 41(4)). A follow-up argues that much of the ranking spread is consistent with luck (Staněk, 2024, arXiv:2412.04490).
+- **Retail outcomes.** In Taiwan, fewer than 1% of day traders show predictable, persistent profitability net of fees (Barber, Lee, Liu & Odean, 2014, *J. Financial Markets*). Among Brazilian equity-index-futures day traders who started in 2013–2015 and persisted for 300+ days, 97% lost money (Chague, De-Losso & Giovannetti, 2020, working paper).
+- **Forecasting is not investing.** In the M6 live financial competition (2022–23, ~100 assets), participants struggled to beat the market, and the link between forecast skill and investment returns was weak (Makridakis et al., 2025, *IJF* 41(4)). A follow-up argues that extreme Sharpe ratios in the competition do not necessarily indicate skill (Staněk, 2024, arXiv:2412.04490).
 - **Backtests lie by default.** With enough trials, a high in-sample Sharpe ratio is almost guaranteed (Bailey, Borwein, López de Prado & Zhu, 2017, *J. Comp. Finance*; Harvey, Liu & Zhu, 2016, *RFS*). Arnott, Harvey & Markowitz (2019, *JFDS*) give a backtesting protocol we will follow.
 
 ### 2.2 What a retail developer *can* realistically achieve
@@ -67,17 +67,17 @@ Script: `scripts/verify_and_split.py` → `data/dataset_report.json`. I looked o
 | Family | Examples | Evidence of *financial* usefulness | Fit for you |
 |---|---|---|---|
 | Linear / shrinkage | Ridge, LASSO, PCA regression | Hard-to-beat baselines; most reproducible | **Must-have baseline** |
-| Gradient-boosted trees | LightGBM, CatBoost, XGBoost | Strong on tabular data in general (Grinsztajn et al., NeurIPS 2022; won M5). Beat zero-shot TSFMs on daily excess returns (Rahimikia et al., 2025, arXiv:2511.18578) | **Must-have baseline**, cheap on CPU |
+| Gradient-boosted trees | LightGBM, CatBoost, XGBoost | Strong on typical tabular data (Grinsztajn et al., NeurIPS 2022; won M5). CatBoost beat zero-shot TSFMs on daily excess returns at every window, though CatBoost itself was slightly negative in R² (Rahimikia et al., 2025, preprint arXiv:2511.18578) | **Must-have baseline**, cheap on CPU |
 | Feed-forward NN on features | Gu-Kelly-Xiu "NN3" | Best in GKX (2020), on monthly cross-sections | Good reference design |
-| Sequence models | LSTM/GRU, TCN, small Transformers, PatchTST | Mixed. Simple linear models often match Transformers for forecasting (Zeng et al., AAAI 2023) | Candidate, kept small |
+| Sequence models | LSTM/GRU, TCN, small Transformers, PatchTST | Mixed. One-layer linear models beat the Transformers tested on long-horizon benchmarks (Zeng et al., AAAI 2023), but PatchTST (Nie et al., 2023) answered with a better Transformer. Neither result is about financial returns | Candidate, kept small |
 | Cross-asset / graph models | Attention across assets, GNNs over sector graphs | Plausible, but the evidence is mostly preprints with weak baselines | **Core candidate**. Matches your "relationships between assets" goal |
 | Self-supervised pretraining | Masked modeling, contrastive learning on returns | Helps when labels are scarce; little rigorous evidence in finance | Optional add-on (E04) |
-| Time-series foundation models (zero-shot or fine-tuned) | Chronos (Ansari et al., TMLR 2024), TimesFM (Das et al., ICML 2024), Moirai, Kronos (Shi et al., AAAI 2026, pretrained on 12B K-lines) | **Weak on returns.** Chronos and TimesFM zero-shot have *negative* OOS R² on daily excess returns (Rahimikia et al., 2025). Gains on large caps are "small and sparse" (Noguer i Alonso & Franklin, 2026, arXiv:2606.27100). Kronos reports gains, but these are the authors' own claims | **Cheap benchmark only** (E03). Also, their pretraining data may overlap our test period |
+| Time-series foundation models (zero-shot or fine-tuned) | Chronos (Ansari et al., TMLR 2024), TimesFM (Das et al., ICML 2024), Moirai, Kronos (Shi et al., AAAI 2026, pretrained on 12B K-lines) | **Weak on returns.** Chronos and TimesFM zero-shot have *negative* OOS R² on daily excess returns (Rahimikia et al., 2025). Gains over a random walk are "small and sparse" on five large caps, with few statistically significant (Noguer i Alonso & Franklin, 2026, preprint arXiv:2606.27100). Kronos reports gains, but these are the authors' own claims | **Cheap benchmark only** (E03). Also, their pretraining data may overlap our test period |
 | Image-based CNN | "(Re-)Imag(in)ing Price Trends" (Jiang, Kelly & Xiu, JF 2023) | Real published result, but at daily/weekly horizons across thousands of stocks | Interesting given your computer-vision background. Low priority with 30 assets |
 | Direct utility optimisation | Moody & Saffell (2001, IEEE TNN) "direct reinforcement"; differentiable Sharpe-with-costs losses | Sound idea. Optimises what you actually care about, but with noisier gradients | **Candidate variant** of the core model (E05) |
 | Deep RL (DQN, PPO, SAC) | FinRL and many papers | Mostly weak baselines and in-sample evaluation. Little credible out-of-sample evidence | **Not recommended** (§6) |
 | Limit-order-book deep learning | DeepLOB (Zhang, Zohren & Roberts, IEEE TSP 2019); Sirignano & Cont (QF 2019) | Genuine, "universal" short-horizon signal, but at tick/second horizons that need L2 data and fast execution | Not reachable at retail latency |
-| LLMs | GPT news sentiment (Lopez-Lira & Tang, 2023); LLM "agent traders" | Results are contaminated by **look-ahead bias**: the model has read the future (Glasserman & Lin, 2023). Not designed for numeric price series | Not now. Maybe later for news, with point-in-time models only |
+| LLMs | GPT news sentiment (Lopez-Lira & Tang, 2023); LLM "agent traders" | **Look-ahead risk:** a backtest inside the model's training period can be biased because the model may already know the outcome. In-sample, Glasserman & Lin (2023) find a "distraction" effect matters even more. Lopez-Lira & Tang avoid this by testing on post-cutoff headlines, and they find effects strongest in small stocks and weakening over time. Not designed for numeric price series | Not now. Maybe later for news, with point-in-time models only |
 | "Complex" over-parameterised models | Kelly, Malamud & Zhou (JF 2024) "Virtue of Complexity" | **Disputed.** Nagel (2025, BFI WP 2025-104) argues the benefit is a mechanical artefact of ridgeless regression that reproduces volatility-timed momentum | Cautionary example: a "learned" model can rediscover a known factor |
 
 ### 3.2 Answers to your specific research questions
@@ -144,7 +144,7 @@ Licensing: Databento historical data is for your internal use. Do not redistribu
 
 ## 6. Approaches judged less suitable (and why)
 - **Deep RL agents (DQN, PPO, SAC):** sample-inefficient, unstable, and dependent on a simulator. With no market impact, RL brings no information advantage over supervised or bandit learning. The literature is full of in-sample results. *Revisit only if execution and market impact ever become part of the problem.*
-- **LLM agent traders:** look-ahead contamination (Glasserman & Lin, 2023), non-reproducible, slow, and not built for numeric series.
+- **LLM agent traders:** look-ahead and distraction risks unless tested strictly after the model's knowledge cutoff (Glasserman & Lin, 2023); non-reproducible, slow, and not built for numeric series.
 - **Order-book deep models:** need data and latency you don't have.
 - **Large Transformers trained from scratch:** too few independent observations. Large models memorise noise.
 - **Genetic programming or automated "alpha mining":** a multiple-testing machine. The deflated Sharpe ratio would correctly discount almost any result to nothing.
@@ -224,7 +224,8 @@ Oracle tests on hand-computed toy series (returns, labels, P&L, costs); **proper
 
 ## Sources
 Peer-reviewed / books
-- Gu, Kelly & Xiu (2020). Empirical Asset Pricing via Machine Learning. *Review of Financial Studies* 33(5).
+- Gu, Kelly & Xiu (2020). Empirical Asset Pricing via Machine Learning. *Review of Financial Studies* 33(5):2223–2273.
+- Avramov, Cheng & Metzker (2023). Machine Learning vs. Economic Restrictions: Evidence from Stock Return Predictability. *Management Science* 69(5).
 - Kelly, Malamud & Zhou (2024). The Virtue of Complexity in Return Prediction. *J. Finance* 79(1) — https://econpapers.repec.org/RePEc:bla:jfinan:v:79:y:2024:i:1:p:459-503
 - Nagel (2025). Seemingly Virtuous Complexity in Return Prediction. BFI WP 2025-104 — https://bfi.uchicago.edu/wp-content/uploads/2025/08/BFI_WP_2025-104.pdf
 - Jiang, Kelly & Xiu (2023). (Re-)Imag(in)ing Price Trends. *J. Finance*.
@@ -244,22 +245,23 @@ Peer-reviewed / books
 - Moody & Saffell (2001). Learning to trade via direct reinforcement. *IEEE Trans. Neural Networks*.
 - Zhang, Zohren & Roberts (2019). DeepLOB. *IEEE Trans. Signal Processing*. · Sirignano & Cont (2019). Universal features of price formation. *Quantitative Finance*.
 - Zeng et al. (2023). Are Transformers Effective for Time Series Forecasting? *AAAI*.
-- Grinsztajn, Oyallon & Varoquaux (2022). Why do tree-based models still outperform deep learning on tabular data? *NeurIPS D&B*.
+- Grinsztajn, Oyallon & Varoquaux (2022). Why do tree-based models still outperform deep learning on typical tabular data? *NeurIPS D&B*.
+- Nie et al. (2023). A Time Series is Worth 64 Words (PatchTST). *ICLR*.
 - Ansari et al. (2024). Chronos. *TMLR*. · Das et al. (2024). A decoder-only foundation model for time-series forecasting (TimesFM). *ICML*.
 - Shi et al. (2026). Kronos: A Foundation Model for the Language of Financial Markets. *AAAI* — https://arxiv.org/abs/2508.02739 (results are the authors' claims; not independently verified)
-- Makridakis et al. (2025). The M6 forecasting competition. *IJF* 41(4) — https://arxiv.org/abs/2310.13357
+- Makridakis et al. (2025). The M6 forecasting competition: Bridging the gap between forecasting and investment decisions. *IJF* 41(4):1315–1354 — https://ideas.repec.org/a/eee/intfor/v41y2025i4p1315-1354.html (preprint arXiv:2310.13357)
 
 Preprints / working papers (not peer-reviewed; treat as preliminary)
 - Rahimikia, Ni & Wang (2025). Re(Visiting) Time Series Foundation Models in Finance — https://arxiv.org/abs/2511.18578
 - Noguer i Alonso & Franklin (2026). Pretrained Time-Series Foundation Models for Financial Return Forecasting — https://arxiv.org/abs/2606.27100
 - Preregistered TSFM index-futures evaluation (2026) — https://arxiv.org/abs/2611.12141
-- Staněk (2024). M6 Investment Challenge: The Role of Luck — https://arxiv.org/abs/2412.04490
+- Staněk (2024). M6 Investment Challenge: The Role of Luck and Strategic Considerations — https://arxiv.org/abs/2412.04490
 - Glasserman & Lin (2023). Assessing Look-Ahead Bias in Stock Return Predictions Generated by GPT Sentiment Analysis. arXiv:2309.17322.
 - Lopez-Lira & Tang (2023). Can ChatGPT Forecast Stock Price Movements? arXiv:2304.07619.
-- Chague, De-Losso & Giovannetti (2019). Day Trading for a Living? SSRN working paper.
+- Chague, De-Losso & Giovannetti (2020). Day Trading for a Living? FGV EESP working paper 525 / SSRN 3423101.
 
 Official documentation
 - Databento EQUS.MINI — https://databento.com/docs/datasets/equs-mini · announcement — https://databento.com/blog/databento-us-equities-mini-now-available
 - Alpaca paper trading — https://docs.alpaca.markets/us/v1.4.2/docs/paper-trading · Canada data availability (forum, unofficial) — https://forum.alpaca.markets/t/is-the-market-data-subscription-available-in-canada/19519
 
-*Citation note: the peer-reviewed references were cited from my knowledge of the literature. The web-linked items were checked against search results today. Details marked "preliminary" or "authors' claims" have not been independently reproduced.*
+*Citation note (updated 2026-12-05):* an independent verification pass checked 14 references against publisher, SSRN, arXiv or RePEc pages, and the corrections above were applied. It found errors in the GKX, Glasserman & Lin / Lopez-Lira & Tang, McLean & Pontiff, Chordia et al. and Chague et al. entries. **Still UNVERIFIED** (cited from my knowledge, not yet checked): Hou-Xue-Zhang, Novy-Marx & Velikov, Harvey-Liu-Zhu, Cont, Lo (2002, 2004), Bailey et al., Kelly-Malamud-Zhou, Nagel, Jiang-Kelly-Xiu, Chronos, TimesFM, Kronos, DeepLOB, Sirignano & Cont, arXiv:2611.12141, and the M5 claim.

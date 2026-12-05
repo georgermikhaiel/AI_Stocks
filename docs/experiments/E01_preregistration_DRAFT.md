@@ -14,3 +14,12 @@ Status: DRAFT. Becomes binding when committed with status FROZEN, before any E01
 - Secondary: OOS R² vs zero, break-even round-trip cost of a top-minus-bottom-tercile dollar-neutral portfolio, turnover.
 - Seeds: 0,1,2 (LightGBM); report mean and spread.
 - Every evaluated configuration appended to TRIALS.csv.
+
+## Added 2026-12-05 (user request): buy / hold / sell classifier arm
+- Label: triple-barrier class per (asset, decision time): +1 if the forward path hits +b before -b within the horizon,
+  -1 if it hits -b first, 0 (hold) otherwise. b = max(2 x round-trip cost, 0.5 x trailing 60-min realised vol x sqrt(h)), fixed in advance.
+- Model: LightGBM multiclass with the same inputs and grid as the regression arm.
+- Decision: buy if P(+1) - P(-1) > threshold, sell if < -threshold, else hold. Threshold chosen on inner validation only.
+- Compared with the regression arm on the SAME decision grid and costs: net P&L, break-even cost, rank IC of P(+1)-P(-1).
+- Question answered: does framing the problem as classification (what a "fast intuitive" day-trader model would do) beat
+  predict-the-return-then-decide, at equal information?
