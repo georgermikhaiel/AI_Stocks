@@ -44,3 +44,19 @@
   - ETFs only: +0.0173 / +0.0181 / +0.0087; stocks only: +0.0122 / +0.0135 / +0.0112 → present in both halves.
 - Conclusion unchanged: the reversal signal looks real, not mechanical, and it is still far too small to cover costs
   (break-even ≤ 0.52 bp one-way). Intraday cross-sectional direction is deprioritised per the pre-registration.
+
+## 2026-12-06 — E01 close-out: independent review and recovered paired test
+- **Independent review** (quant-reviewer, read-only) found no blocking bug. Protocol adherence, development-only split and
+  cost/turnover accounting are OK. The conclusions needed rewording, now applied in `E01_results.md` §1–4 and summarised in §6:
+  - canaries only rule out evaluation-path leaks; feature causality rests on the property tests;
+  - the IC averages ~25 decisions per session, while the portfolio trades a subset, and reversal is undefined at 09:45;
+  - the reversal tercile's gross P&L CI excludes 0 only at 120m, and break-evens are 4–100× below the 2 bp bar;
+  - ridge chose α = 1e4, the top of the grid, in 19 of 25 selections;
+  - the five reversal tests are one finding.
+- **Paired bootstrap recovered.** The earlier entry said it was not run. `scripts/e01_paired_replay.py` replayed the frozen,
+  deterministic code on development data only; all 25 ICs/CIs/p-values matched exactly (difference 0.0), so this is the planned test.
+  - Learned − reversal: 0 of 15 positive; reversal significantly better in 10 of 15 (9 of 15 on same rows; 3 survive Holm over 15).
+  - "Learned model adds value": **not met**, now by the planned test rather than by observation.
+  - Scores saved to `data/processed/E01_oos_scores.npz`.
+- **E01 closed.** Holdout untouched throughout.
+- **Next:** `E02_preregistration_DRAFT.md`, a daily cross-sectional experiment. It is a draft, awaiting review and prerequisites (dividend adjustment).
