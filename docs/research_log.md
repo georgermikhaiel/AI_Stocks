@@ -159,3 +159,21 @@
 - The project owner approved freezing on the 30-seed smoke evidence (29/30 shuffled runs pass every check), although the
   default-seed smoke run failed its canaries by chance. `E02_preregistration.md` is frozen at the commit that adds it,
   together with the matching code (unchanged since `506aff4`). The real-label run has not been started.
+
+## 2026-12-07 — E02 real-label run (dev only): valid, no signal
+- Run at clean commit `f5c1c29` (protocol code unchanged since freeze `a4bb468`). Holdout untouched.
+- **Validity:** canaries −0.0062 [−0.0274, +0.0163] and −0.0003 [−0.0167, +0.0170]; positive control +0.572; shift control −0.653
+  vs −0.002. All pass.
+- **No criterion met.**
+  - H1: 0 of 8 Holm-significant (lowest raw p 0.097, reversal_5d H = 5, IC +0.0355).
+  - Economic: no candidates.
+  - Learned vs rule: all four paired differences negative, all CIs include 0.
+- **Pre-registered decision:** no signal, inconclusive below the detectable IC. Close direction research on these 30 assets.
+  Buying broader data is a judgment call.
+- **Power overstated:** realised SE 0.011–0.021 vs 0.0078 assumed (common factors across the 30 assets; overlapping H = 5 labels).
+  Realised minimum detectable IC ≈ 0.045 (H = 1) and 0.05–0.08 (H = 5).
+  - Lesson for any later experiment: the global-permutation smoke null does not reveal this. Its SD of the mean IC across 30 seeds
+    is 0.0084, close to the naive 0.0078, because shuffling labels across all rows destroys the cross-asset dependence.
+  - A realistic power estimate needs a null that keeps each session's cross-section intact, e.g. permuting whole sessions'
+    label vectors in time, or a block bootstrap of per-session ICs from a placebo score.
+- The reversal rules' real economics match the disclosed smoke exposure; they are reported as exploratory.

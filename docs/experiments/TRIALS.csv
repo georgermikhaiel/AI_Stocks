@@ -27,3 +27,15 @@ E01-hgb_clf-120,2026-12-07,E01,f6846404070e,6a17d56574aaae5eee33b288f513f54da67d
 E01-hgb_clf-close,2026-12-07,E01,7e8e005a20e3,6a17d56574aaae5eee33b288f513f54da67d3779,sha256:9ca94340,close,hgb_clf,mean_session_rank_ic,-0.00781,-0.02000,0.00456,p_holm=1.0; breakeven=-0.69bp one-way
 E01-canary_ridge-60,2026-12-07,E01,33faea3fc5cd,6a17d56574aaae5eee33b288f513f54da67d3779,sha256:9ca94340,60,canary_ridge,mean_session_rank_ic,-0.00067,-0.00768,0.00629,p_holm=None; breakeven=-0.08bp one-way
 E01-canary_hgb-60,2026-12-07,E01,f7a75fda4d17,6a17d56574aaae5eee33b288f513f54da67d3779,sha256:9ca94340,60,canary_hgb,mean_session_rank_ic,0.00125,-0.00352,0.00600,p_holm=None; breakeven=0.10bp one-way
+E02-reversal_1d-1,2026-12-07,E02,da5d3b0a445b,f5c1c292e3c7bcab7600b54672019a32778224d2,sha256:9ca94340,1,reversal_1d,mean_session_rank_ic,-0.00180,-0.02741,0.02497,p_holm=1.0; run_valid=True
+E02-reversal_5d-1,2026-12-07,E02,af30cef665f9,f5c1c292e3c7bcab7600b54672019a32778224d2,sha256:9ca94340,1,reversal_5d,mean_session_rank_ic,0.00880,-0.01697,0.03503,p_holm=1.0; run_valid=True
+E02-ridge-1,2026-12-07,E02,03978e0eef1a,f5c1c292e3c7bcab7600b54672019a32778224d2,sha256:9ca94340,1,ridge,mean_session_rank_ic,-0.00168,-0.02323,0.02023,p_holm=1.0; run_valid=True
+E02-hgb-1,2026-12-07,E02,59d6795f8c75,f5c1c292e3c7bcab7600b54672019a32778224d2,sha256:9ca94340,1,hgb,mean_session_rank_ic,-0.00617,-0.02685,0.01480,p_holm=1.0; run_valid=True
+E02-canary_ridge-1,2026-12-07,E02,576389e14322,f5c1c292e3c7bcab7600b54672019a32778224d2,sha256:9ca94340,1,canary_ridge,mean_session_rank_ic,-0.00622,-0.02737,0.01626,p_holm=None; run_valid=True
+E02-canary_hgb-1,2026-12-07,E02,c520fff30c3c,f5c1c292e3c7bcab7600b54672019a32778224d2,sha256:9ca94340,1,canary_hgb,mean_session_rank_ic,-0.00032,-0.01673,0.01699,p_holm=None; run_valid=True
+E02-positive_control-1,2026-12-07,E02,389db7f0034a,f5c1c292e3c7bcab7600b54672019a32778224d2,sha256:9ca94340,1,positive_control,mean_session_rank_ic,0.57220,0.55395,0.59234,p_holm=None; run_valid=True
+E02-shift_control-1,2026-12-07,E02,b9bb8e1bafbc,f5c1c292e3c7bcab7600b54672019a32778224d2,sha256:9ca94340,1,shift_control,mean_session_rank_ic,-0.65273,-0.68254,-0.62098,p_holm=None; run_valid=True
+E02-reversal_1d-5,2026-12-07,E02,0617f4eeb219,f5c1c292e3c7bcab7600b54672019a32778224d2,sha256:9ca94340,5,reversal_1d,mean_session_rank_ic,0.00085,-0.02390,0.02511,p_holm=1.0; run_valid=True
+E02-reversal_5d-5,2026-12-07,E02,cf6b1e554f53,f5c1c292e3c7bcab7600b54672019a32778224d2,sha256:9ca94340,5,reversal_5d,mean_session_rank_ic,0.03554,-0.00622,0.07680,p_holm=0.772; run_valid=True
+E02-ridge-5,2026-12-07,E02,e09bb4628871,f5c1c292e3c7bcab7600b54672019a32778224d2,sha256:9ca94340,5,ridge,mean_session_rank_ic,0.00860,-0.02609,0.04223,p_holm=1.0; run_valid=True
+E02-hgb-5,2026-12-07,E02,974e59395e28,f5c1c292e3c7bcab7600b54672019a32778224d2,sha256:9ca94340,5,hgb,mean_session_rank_ic,0.00280,-0.03162,0.03866,p_holm=1.0; run_valid=True
