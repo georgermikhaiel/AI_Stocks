@@ -154,3 +154,8 @@
 - Canary failures: ridge 1/30, hgb 0/30; runs invalidated by chance 1/30. Any primary Holm p < 0.05: 2/30 (nominal 5%).
 - Canary IC SD across seeds 0.006–0.007, inter-canary correlation 0.39.
 - The seed-12345 failure (−0.0165, −0.0174) is a ≈ 2.7–2.9 SD chance draw; no evidence of a leak. Canary rule kept unchanged.
+
+## 2026-12-07 — E02 pre-registration frozen
+- The project owner approved freezing on the 30-seed smoke evidence (29/30 shuffled runs pass every check), although the
+  default-seed smoke run failed its canaries by chance. `E02_preregistration.md` is frozen at the commit that adds it,
+  together with the matching code (unchanged since `506aff4`). The real-label run has not been started.
