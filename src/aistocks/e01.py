@@ -52,14 +52,14 @@ def ic_by_session(score, y, t, a, s, n_assets) -> tuple[np.ndarray, np.ndarray]:
     S, ut = to_matrix(score, t, a, n_assets)
     Y, _ = to_matrix(y, t, a, n_assets)
     ic = rank_ic(S, Y)
-    sess_of_t = np.zeros(len(ut), dtype=np.int64)
-    first = {}
-    for i, tt in enumerate(t):
-        first.setdefault(tt, s[i])
-    sess_of_t = np.array([first[tt] for tt in ut])
-    us = np.unique(sess_of_t)
-    out = np.array([np.nanmean(ic[sess_of_t == u]) if np.isfinite(ic[sess_of_t == u]).any() else np.nan for u in us])
-    return us, out
+    _, first_row = np.unique(t, return_index=True)
+    sess_of_t = s[first_row]
+    us, inv = np.unique(sess_of_t, return_inverse=True)
+    ok = np.isfinite(ic)
+    sums = np.bincount(inv[ok], ic[ok], minlength=len(us))
+    cnt = np.bincount(inv[ok], minlength=len(us))
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return us, np.where(cnt > 0, sums / cnt, np.nan)
 
 
 def bootstrap_test(x: np.ndarray, mean_block: float = 10, n_boot: int = 2000, seed: int = 0):
@@ -163,31 +163,31 @@ def tercile_weights(score_row: np.ndarray, ok: np.ndarray) -> np.ndarray:
 def strategy_daily_returns(score, y_raw, s, k, a, n_assets, horizon, cost_rates=(0.0, 1e-4, 2.5e-4)):
     """Non-overlapping trades: decisions every `horizon` minutes starting at slot 14 (09:45), or a single
     decision at slot 29 (10:00) for horizon 'close'. Flatten at each session's end (charged).
-    Returns {cost_rate: (session ids, daily net returns)}, gross daily returns, and total turnover/gross pnl."""
-    if horizon == "close":
-        keep = k == 29
-    else:
-        keep = ((k - 14) % horizon) == 0
-    sess = np.unique(s[keep])
-    W, R = [], []
-    period_session = []
-    for ss in sess:
-        rows = keep & (s == ss)
-        ks = np.unique(k[rows])
-        for kk in ks:
-            r_rows = rows & (k == kk)
-            sc = np.full(n_assets, np.nan); yr = np.full(n_assets, np.nan)
-            sc[a[r_rows]] = score[r_rows]; yr[a[r_rows]] = y_raw[r_rows]
-            ok = np.isfinite(sc) & np.isfinite(yr)
-            W.append(tercile_weights(np.nan_to_num(sc), ok)); R.append(np.where(ok, np.expm1(np.nan_to_num(yr)), 0.0))
-            period_session.append(ss)
-        W.append(np.zeros(n_assets)); R.append(np.zeros(n_assets)); period_session.append(ss)  # flatten
-    W, R, ps = np.array(W), np.array(R), np.array(period_session)
+    Returns {cost_rate: (session ids, daily net returns)}, break-even one-way cost, mean turnover per day."""
+    keep = (k == 29) if horizon == "close" else (((k - 14) % horizon) == 0)
+    s, k, a, score, y_raw = s[keep], k[keep], a[keep], score[keep], y_raw[keep]
+    key = s.astype(np.int64) * 1000 + k  # one decision per (session, slot)
+    SC, ukey = to_matrix(score, key, a, n_assets)
+    YR, _ = to_matrix(y_raw, key, a, n_assets)
+    dec_sess = ukey // 1000
+    ok = np.isfinite(SC) & np.isfinite(YR)
+    Wd = np.array([tercile_weights(np.nan_to_num(SC[i]), ok[i]) for i in range(len(ukey))])
+    Rd = np.where(ok, np.expm1(np.nan_to_num(YR)), 0.0)
+    # insert a flatten period after the last decision of each session
+    sess = np.unique(dec_sess)
+    last_of_sess = np.r_[dec_sess[1:] != dec_sess[:-1], True]
+    n_rows = len(ukey) + len(sess)
+    W = np.zeros((n_rows, n_assets)); R = np.zeros((n_rows, n_assets)); ps = np.empty(n_rows, dtype=np.int64)
+    pos = np.arange(len(ukey)) + np.r_[0, np.cumsum(last_of_sess)[:-1]]
+    W[pos], R[pos], ps[pos] = Wd, Rd, dec_sess
+    flat_pos = pos[last_of_sess] + 1
+    ps[flat_pos] = dec_sess[last_of_sess]
+    _, sinv = np.unique(ps, return_inverse=True)
     out = {}
     for c in cost_rates:
         res = simulate(W, R, c)
-        daily = np.array([np.prod(1 + res.net_returns[ps == ss]) - 1 for ss in sess])
-        out[c] = (sess, daily)
+        log_daily = np.bincount(sinv, np.log1p(res.net_returns), minlength=len(sess))
+        out[c] = (sess, np.expm1(log_daily))
     res0 = simulate(W, R, 0.0)
     be = res0.gross_returns.sum() / res0.turnover.sum() if res0.turnover.sum() > 0 else np.nan
     return out, float(be), float(res0.turnover.sum() / len(sess))

@@ -132,3 +132,22 @@ def test_gap_guard_uses_previous_day_only():
     exactly = pl.DataFrame({"symbol": ["A"] * 2, "date": [dt.date(2024, 1, 2), dt.date(2024, 1, 3)],
                             "first_open": [100.0, 100.0 * np.exp(0.25)], "last_close": [100.0, 128.0]})
     assert unexplained_gaps(exactly, threshold=0.25).height == 0  # strictly greater than threshold
+
+
+def _rank_ic_reference(p, t, min_assets=5):
+    from scipy.stats import spearmanr
+    out = np.full(p.shape[0], np.nan)
+    for i in range(p.shape[0]):
+        m = np.isfinite(p[i]) & np.isfinite(t[i])
+        if m.sum() >= min_assets and np.ptp(p[i, m]) > 0 and np.ptp(t[i, m]) > 0:
+            out[i] = spearmanr(p[i, m], t[i, m]).statistic
+    return out
+
+
+def test_vectorised_rank_ic_matches_scipy_reference():
+    rng = np.random.default_rng(11)
+    p = np.round(rng.normal(size=(300, 12)), 1)  # rounding creates ties
+    t = rng.normal(size=(300, 12))
+    p[rng.random(p.shape) < 0.2] = np.nan
+    t[rng.random(t.shape) < 0.2] = np.nan
+    np.testing.assert_allclose(rank_ic(p, t), _rank_ic_reference(p, t), atol=1e-12, equal_nan=True)

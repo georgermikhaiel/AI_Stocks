@@ -6,18 +6,25 @@ from scipy.stats import rankdata
 
 
 def rank_ic(pred: np.ndarray, target: np.ndarray, min_assets: int = 5) -> np.ndarray:
-    """Cross-sectional Spearman correlation per row. pred/target: (T, A). NaN where too few pairs."""
-    pred, target = np.asarray(pred, float), np.asarray(target, float)
-    out = np.full(pred.shape[0], np.nan)
-    for t in range(pred.shape[0]):
-        m = np.isfinite(pred[t]) & np.isfinite(target[t])
-        if m.sum() < min_assets:
-            continue
-        a, b = rankdata(pred[t, m]), rankdata(target[t, m])
-        a, b = a - a.mean(), b - b.mean()
-        den = np.sqrt((a * a).sum() * (b * b).sum())
-        out[t] = (a * b).sum() / den if den > 0 else np.nan
-    return out
+    """Cross-sectional Spearman correlation per row. pred/target: (T, A). NaN where too few pairs.
+
+    Vectorised: pairs with a NaN on either side are dropped, remaining values are ranked per row
+    (average ranks for ties), and the Pearson correlation of the ranks is returned.
+    """
+    pred, target = np.atleast_2d(np.asarray(pred, float)), np.atleast_2d(np.asarray(target, float))
+    m = np.isfinite(pred) & np.isfinite(target)
+    P = np.where(m, pred, np.nan)
+    Y = np.where(m, target, np.nan)
+    rp = rankdata(P, axis=1, nan_policy="omit")
+    ry = rankdata(Y, axis=1, nan_policy="omit")
+    n = m.sum(axis=1)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        rp = rp - np.nanmean(rp, axis=1, keepdims=True)
+        ry = ry - np.nanmean(ry, axis=1, keepdims=True)
+        num = np.nansum(rp * ry, axis=1)
+        den = np.sqrt(np.nansum(rp * rp, axis=1) * np.nansum(ry * ry, axis=1))
+        out = np.where(den > 0, num / den, np.nan)
+    return np.where(n >= min_assets, out, np.nan)
 
 
 def stationary_bootstrap_indices(n: int, mean_block: float, rng: np.random.Generator) -> np.ndarray:
