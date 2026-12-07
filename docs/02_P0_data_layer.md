@@ -19,8 +19,8 @@ data/processed/dev_all_hours.parquet          (io.load_dev: refuses any row on/a
 | Entry/exit | Open of the first observed bar at slot ≥ k+1 (entry) and ≥ k+1+h (exit), each within `tol`=5 slots; `h="close"` exits at the last regular bar's close. Labels never cross sessions |
 | Sessions | NYSE calendar from `exchange_calendars`, which is independent of our data. Early closes have 210 slots. Post-close bars on early-close days are dropped |
 | Missing bars | NaN price / 0 volume / `observed=False`. Features forward-fill within a session only and expose `staleness`. Labels use the next actual trade, or NaN |
-| Splits | `SPLITS` table. Five Dec-2025 sector-ETF splits are **data-detected and still to be confirmed against issuer notices** |
-| Dividends | **Not adjusted (known limitation).** This only affects `gap`/`prev_session_ret` on ex-dates; intraday labels are unaffected |
+| Splits | `SPLITS` table. Five Dec-2025 sector-ETF splits are data-detected and confirmed by Yahoo split events (2026-12-07) |
+| Dividends | Cash, not price adjustment: `data/events/dividends.csv` (380 dev ex-dates, 28 payers; Nasdaq + Yahoo) and `dividends.py` (entitled iff entry_session < ex_session ≤ exit_session; shorts pay). Feed verified unadjusted. `gap`/`prev_session_ret` are still raw on ex-dates |
 | Closing price | Our "close" is the 15:59 bar's last trade, not the official closing-auction print |
 | Costs | One-way proportional cost on traded dollars, paid from cash. Constant weights therefore re-trade the cost amount |
 | Holdout | Only `io.load_holdout`, which requires `data/HOLDOUT_UNLOCK_APPROVAL.txt` containing the user's approval. That file does not exist |

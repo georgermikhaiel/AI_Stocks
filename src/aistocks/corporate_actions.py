@@ -5,8 +5,9 @@ before a split's ex-date is divided by the split ratio and volume multiplied by 
 then continuous across the split. Applying the table is causal for returns (ratios only rescale);
 the table itself is metadata known on the ex-date.
 
-Dividends are NOT adjusted yet (see docs/research_log.md): intraday labels never span an
-overnight, but the overnight-gap feature is biased by the dividend on ex-dates.
+Dividends are NOT price-adjusted, on purpose: the feed is not dividend-adjusted (validated), and dividends enter
+position returns as cash via `dividends.py` (entitlement: entry_session < ex_session <= exit_session). Intraday labels
+never span an overnight and are unaffected. The overnight-gap feature is still biased by the dividend on ex-dates.
 """
 from __future__ import annotations
 
@@ -32,6 +33,7 @@ SPLITS: tuple[Split, ...] = (
     # Detected in the data (exact 1/2 overnight gaps) and matched to State Street's 2025-11-20 announcement of
     # 2-for-1 splits for five Select Sector SPDR ETFs (record 12/02, payable 12/04, split-adjusted trading 12/05):
     # https://www.businesswire.com/news/home/20251120957218/en/ (found via search; the page itself was not fetched).
+    # Independently confirmed 2026-12-07: Yahoo Finance split events list exactly these 7 splits (and no others) for the 30 symbols.
     Split("XLB", dt.date(2025, 12, 5), 2.0, "State Street 2025-11-20 announcement; 1/2 gap in data"),
     Split("XLE", dt.date(2025, 12, 5), 2.0, "State Street 2025-11-20 announcement; 1/2 gap in data"),
     Split("XLK", dt.date(2025, 12, 5), 2.0, "State Street 2025-11-20 announcement; 1/2 gap in data"),

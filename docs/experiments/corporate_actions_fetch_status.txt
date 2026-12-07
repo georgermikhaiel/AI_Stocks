@@ -1,0 +1,60 @@
+SPY   yahoo  OK_EVENTS       divs=14 splits=0 bars 2023-01-03..2026-07-09
+SPY   nasdaq UNSUPPORTED     endpoint covers Nasdaq-listed symbols only
+QQQ   yahoo  OK_EVENTS       divs=15 splits=0 bars 2023-01-03..2026-07-09
+QQQ   nasdaq OK_EVENTS       rows=58
+IWM   yahoo  OK_EVENTS       divs=14 splits=0 bars 2023-01-03..2026-07-09
+IWM   nasdaq UNSUPPORTED     endpoint covers Nasdaq-listed symbols only
+DIA   yahoo  OK_EVENTS       divs=42 splits=0 bars 2023-01-03..2026-07-09
+DIA   nasdaq UNSUPPORTED     endpoint covers Nasdaq-listed symbols only
+EEM   yahoo  OK_EVENTS       divs=7 splits=0 bars 2023-01-03..2026-07-09
+EEM   nasdaq UNSUPPORTED     endpoint covers Nasdaq-listed symbols only
+XLF   yahoo  OK_EVENTS       divs=14 splits=0 bars 2023-01-03..2026-07-09
+XLF   nasdaq UNSUPPORTED     endpoint covers Nasdaq-listed symbols only
+XLK   yahoo  OK_EVENTS       divs=14 splits=1 bars 2023-01-03..2026-07-09
+XLK   nasdaq UNSUPPORTED     endpoint covers Nasdaq-listed symbols only
+XLE   yahoo  OK_EVENTS       divs=14 splits=1 bars 2023-01-03..2026-07-09
+XLE   nasdaq UNSUPPORTED     endpoint covers Nasdaq-listed symbols only
+XLV   yahoo  OK_EVENTS       divs=14 splits=0 bars 2023-01-03..2026-07-09
+XLV   nasdaq UNSUPPORTED     endpoint covers Nasdaq-listed symbols only
+XLI   yahoo  OK_EVENTS       divs=14 splits=0 bars 2023-01-03..2026-07-09
+XLI   nasdaq UNSUPPORTED     endpoint covers Nasdaq-listed symbols only
+XLP   yahoo  OK_EVENTS       divs=14 splits=0 bars 2023-01-03..2026-07-09
+XLP   nasdaq UNSUPPORTED     endpoint covers Nasdaq-listed symbols only
+XLY   yahoo  OK_EVENTS       divs=14 splits=1 bars 2023-01-03..2026-07-09
+XLY   nasdaq UNSUPPORTED     endpoint covers Nasdaq-listed symbols only
+XLU   yahoo  OK_EVENTS       divs=14 splits=1 bars 2023-01-03..2026-07-09
+XLU   nasdaq UNSUPPORTED     endpoint covers Nasdaq-listed symbols only
+XLB   yahoo  OK_EVENTS       divs=14 splits=1 bars 2023-01-03..2026-07-09
+XLB   nasdaq UNSUPPORTED     endpoint covers Nasdaq-listed symbols only
+XLRE  yahoo  OK_EVENTS       divs=14 splits=0 bars 2023-01-03..2026-07-09
+XLRE  nasdaq UNSUPPORTED     endpoint covers Nasdaq-listed symbols only
+AAPL  yahoo  OK_EVENTS       divs=14 splits=0 bars 2023-01-03..2026-07-09
+AAPL  nasdaq OK_EVENTS       rows=84
+MSFT  yahoo  OK_EVENTS       divs=14 splits=0 bars 2023-01-03..2026-07-09
+MSFT  nasdaq OK_EVENTS       rows=56
+AMZN  yahoo  OK_NO_EVENTS    divs=0 splits=0 bars 2023-01-03..2026-07-09
+AMZN  nasdaq OK_NO_HISTORY   no rows, message='Dividend History information is presently unavailable for th'
+GOOG  yahoo  OK_EVENTS       divs=9 splits=0 bars 2023-01-03..2026-07-09
+GOOG  nasdaq OK_EVENTS       rows=11
+META  yahoo  OK_EVENTS       divs=10 splits=0 bars 2023-01-03..2026-07-09
+META  nasdaq OK_EVENTS       rows=12
+NVDA  yahoo  OK_EVENTS       divs=14 splits=1 bars 2023-01-03..2026-07-09
+NVDA  nasdaq OK_EVENTS       rows=54
+TSLA  yahoo  OK_NO_EVENTS    divs=0 splits=0 bars 2023-01-03..2026-07-09
+TSLA  nasdaq OK_NO_HISTORY   no rows, message='Dividend History information is presently unavailable for th'
+JPM   yahoo  OK_EVENTS       divs=15 splits=0 bars 2023-01-03..2026-07-09
+JPM   nasdaq UNSUPPORTED     endpoint covers Nasdaq-listed symbols only
+BAC   yahoo  OK_EVENTS       divs=14 splits=0 bars 2023-01-03..2026-07-09
+BAC   nasdaq UNSUPPORTED     endpoint covers Nasdaq-listed symbols only
+WMT   yahoo  OK_EVENTS       divs=14 splits=1 bars 2023-01-03..2026-07-09
+WMT   nasdaq OK_EVENTS       rows=94
+COST  yahoo  OK_EVENTS       divs=15 splits=0 bars 2023-01-03..2026-07-09
+COST  nasdaq OK_EVENTS       rows=59
+UNH   yahoo  OK_EVENTS       divs=14 splits=0 bars 2023-01-03..2026-07-09
+UNH   nasdaq UNSUPPORTED     endpoint covers Nasdaq-listed symbols only
+JNJ   yahoo  OK_EVENTS       divs=14 splits=0 bars 2023-01-03..2026-07-09
+JNJ   nasdaq UNSUPPORTED     endpoint covers Nasdaq-listed symbols only
+XOM   yahoo  OK_EVENTS       divs=14 splits=0 bars 2023-01-03..2026-07-09
+XOM   nasdaq UNSUPPORTED     endpoint covers Nasdaq-listed symbols only
+CVX   yahoo  OK_EVENTS       divs=14 splits=0 bars 2023-01-03..2026-07-09
+CVX   nasdaq UNSUPPORTED     endpoint covers Nasdaq-listed symbols only
