@@ -358,3 +358,19 @@ def test_smoke_permutes_portfolio_returns_and_marks_shift_control_na(synthetic_r
     assert real[("reversal_1d", 1)]["sharpe_0bp"] > 2
     assert smk[("reversal_1d", 1)]["sharpe_0bp"] != pytest.approx(real[("reversal_1d", 1)]["sharpe_0bp"])
     assert abs(smk[("reversal_1d", 1)]["sharpe_0bp"]) < real[("reversal_1d", 1)]["sharpe_0bp"]
+
+
+# ------------------------------------------------------------------ mechanical report
+
+def test_report_valid_and_invalid_branches(synthetic_run):
+    import copy
+    import e02_report
+    _, _, (out, _, _) = synthetic_run
+    valid = copy.deepcopy(out); valid["validity"] = {k: (True if k != "shift_control_changes_ic" else True) for k in out["validity"]}
+    md = e02_report.build(valid, "synthetic.json")
+    for section in ("## 1. Validity gate", "## 2. Primary test", "## 3. Economics", "## 6. Comparison with the frozen success criteria",
+                    "Decision mapping (pre-registered)", "not blind"):
+        assert section in md
+    invalid = copy.deepcopy(out); invalid["validity"]["canary_hgb_ci_includes_0"] = False; invalid["validity"]["run_valid"] = False
+    md2 = e02_report.build(invalid, "synthetic.json")
+    assert "INVALID" in md2 and "## 2. Primary test" not in md2
