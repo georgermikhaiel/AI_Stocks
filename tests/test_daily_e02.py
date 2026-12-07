@@ -369,7 +369,7 @@ def test_report_valid_and_invalid_branches(synthetic_run):
     valid = copy.deepcopy(out); valid["validity"] = {k: (True if k != "shift_control_changes_ic" else True) for k in out["validity"]}
     md = e02_report.build(valid, "synthetic.json")
     for section in ("## 1. Validity gate", "## 2. Primary test", "## 3. Economics", "## 6. Comparison with the frozen success criteria",
-                    "Decision mapping (pre-registered)", "not blind"):
+                    "Decision mapping (pre-registered)", "exploratory"):
         assert section in md
     invalid = copy.deepcopy(out); invalid["validity"]["canary_hgb_ci_includes_0"] = False; invalid["validity"]["run_valid"] = False
     md2 = e02_report.build(invalid, "synthetic.json")

@@ -53,8 +53,9 @@ def build(d: dict, source: str) -> str:
     L.append("\nHolm floor = 8 × 1/2000 = 0.004. The two reversal rules are one family of evidence.\n")
 
     L += ["## 3. Economics: dollar-neutral tercile portfolio (open to open, dividends as entitled cash)\n",
-          "Economic results for `reversal_1d` and `reversal_5d` are **not blind** (their break-evens were seen in the first "
-          "smoke run; see the pre-registration's exposure record).\n",
+          "Economic results for `reversal_1d` and `reversal_5d` are **exploratory, not confirmatory**: their break-evens were seen "
+          "in the first smoke run (see the pre-registration's exposure record). They cannot by themselves meet the economic "
+          "criterion.\n",
           "| Model | H | Break-even 1-way (bp) [95% CI] | Turnover/day | Sharpe 0 bp | Sharpe 2.5 bp | Ann. net @2.5 bp (arith.) [95% CI] | Missing |",
           "|---|---|---|---|---|---|---|---|"]
     for m in MODELS:
@@ -62,7 +63,7 @@ def build(d: dict, source: str) -> str:
             r = res[(m, H)]
             lo, hi = r["breakeven_ci_bp"]
             c = r["ann_ret_2.5bp_ci"]
-            tag = " ⚠ not blind" if m in NOT_BLIND else ""
+            tag = " (exploratory)" if m in NOT_BLIND else ""
             L.append(f"| {m}{tag} | {H} | {r['breakeven_oneway_bp']:.2f} [{lo:.2f}, {hi:.2f}] | {r['turnover_per_day']:.3f} | "
                      f"{r['sharpe_0bp']:+.2f} | {r['sharpe_2.5bp']:+.2f} | {r['ann_ret_2.5bp_arith'] * 100:+.1f}% "
                      f"[{c[0] * 100:+.1f}%, {c[1] * 100:+.1f}%] | {r['missing_period_returns']} |")
@@ -85,14 +86,14 @@ def build(d: dict, source: str) -> str:
 
     L += ["\n## 6. Comparison with the frozen success criteria\n", "| Criterion | Outcome |", "|---|---|"]
     L.append(f"| Signal exists (any Holm p < 0.05) | {'**Met**: ' + ', '.join(f'{m} H={H}' for m, H in passing) if passing else '**Not met**'} |")
-    econ_txt = ("**Met**: " + ", ".join(f"{m} H={H}" + (" (not blind)" if m in NOT_BLIND else "") for m, H in econ_ok)) if econ_ok else "**Not met**"
+    econ_txt = ("**Met**: " + ", ".join(f"{m} H={H}" + (" (exploratory)" if m in NOT_BLIND else "") for m, H in econ_ok)) if econ_ok else "**Not met**"
     L.append(f"| Economically interesting (H1 pass, break-even ≥ 5 bp, net CI @2.5 bp > 0, hindsight check positive) | {econ_txt} |")
     learned_txt = ("**Met**: " + ", ".join(f"{p['learned']} H={p['horizon']}" for p in learned_ok)) if learned_ok else "**Not met**"
     L.append(f"| Learned model adds value (paired CI > 0) | {learned_txt} |")
 
     if econ_ok and all(m in NOT_BLIND for m, _ in econ_ok):
-        rec = ("Economic criterion met only by rules whose economics were not blind. Treat as provisional: recommend a quote "
-               "for broader daily data only after you weigh the exposure.")
+        rec = ("Economic criterion met only by the exploratory reversal rules (economics not blind). This is not confirmatory "
+               "evidence; the decision on broader data is the project owner's.")
     elif econ_ok:
         rec = "Economic criterion met and hindsight check passed: ask for a quote for broader daily data. The holdout stays locked."
     elif passing:
