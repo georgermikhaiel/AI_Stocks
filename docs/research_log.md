@@ -15,3 +15,32 @@
   "distraction" dominates; Lopez-Lira & Tang test post-cutoff); McLean-Pontiff 26%/58% split; Chordia et al. 5-60 min, 1996-2002 sample;
   Chague et al. 2020 working paper; Zeng et al. + PatchTST counterpoint; M6 journal citation. 17 references remain unverified (listed in docs/01).
 - User feedback: single-model architecture is not a requirement. Added buy/hold/sell (triple-barrier) classifier arm to E01.
+
+## 2026-12-07 — E01 run (pre-registration frozen at 6a17d56)
+- Full run on 819 dev sessions, 5 folds, 569 OOS sessions. Holdout untouched.
+- **Canaries pass:** canary_ridge IC −0.0007 [−0.0077, +0.0063], canary_hgb +0.0013 [−0.0035, +0.0060]. Run is valid.
+- **H1 holds.** Holm p < 0.05 for: reversal at all 5 horizons (IC 0.0105–0.0156; 15m +0.0143, 30m +0.0154, 60m +0.0156,
+  120m +0.0107, close +0.0105) and hgb_clf at 15m (+0.0089). Holm p = 0.0125 is the floor (25 × 1/2000 bootstrap resolution).
+  As expected in the prior, |IC| < 0.03.
+- **Not economically interesting.** Break-even one-way cost for every model/horizon is ≤ 0.52 bp (criterion: ≥ 2 bp).
+  Net Sharpe at 1 bp one-way is negative everywhere (e.g. reversal 15m −14.0, 60m −3.05, 120m −1.17).
+- **Learned models do not add value:** every learned model's IC is below reversal's at the same horizon
+  (best: hgb_clf 15m 0.0089 vs reversal 0.0143). The formal paired test was not run (scores are not saved); with the
+  learned models' point estimates all below reversal, it cannot show them ahead.
+- Momentum is weakly negative at all horizons (consistent with reversal); not significant after Holm.
+- Interpretation: a real but tiny intraday cross-sectional reversal in this 30-asset universe, far too small for a
+  tercile portfolio to pay proportional costs. The pre-registration's pivot rule covers "H1 fails"; here H1 passes but the
+  economic criterion fails, which leads to the same decision for the directional tracks: deprioritise them.
+
+## 2026-12-07 — E01 post-hoc robustness of the reversal IC (diagnostic, not a pre-registered test)
+- The independent quant-reviewer pass was started and stopped before finishing; no review yet. This check was done instead.
+- `scripts/e01_reversal_robustness.py` → `E01_reversal_robustness.json`. Same 569 OOS sessions; `base` reproduces E01 exactly.
+- IC at 15m / 60m / close:
+  - base −ret_15m: +0.0143 / +0.0156 / +0.0105
+  - window ending 1 min earlier (skip1): +0.0125 / +0.0160 / +0.0106 → not bid-ask bounce on the shared close
+    (the label already enters at the next bar's open).
+  - skip5: +0.0056 / +0.0102 / +0.0081 → much of the effect sits in the most recent few minutes, the usual short-term reversal pattern.
+  - fresh-bar rows only: +0.0145 / +0.0158 / +0.0109; without DIA/XLRE/EEM/COST: +0.0148 / +0.0155 / +0.0112 → not stale prices.
+  - ETFs only: +0.0173 / +0.0181 / +0.0087; stocks only: +0.0122 / +0.0135 / +0.0112 → present in both halves.
+- Conclusion unchanged: the reversal signal looks real, not mechanical, and it is still far too small to cover costs
+  (break-even ≤ 0.52 bp one-way). Intraday cross-sectional direction is deprioritised per the pre-registration.

@@ -1,2 +1,29 @@
 trial_id,date,experiment,config_hash,git_commit,data_version,horizon,model,metric_primary,value,ci_low,ci_high,notes
 E00-1,2026-12-05,E00,descriptive,uncommitted,sha256:9ca94340,1|5|15|30|60|120|390,none,breakeven_accuracy,see csv,,,descriptive only; not a model trial
+E01-reversal-15,2026-12-07,E01,a1ae861bda9c,6a17d56574aaae5eee33b288f513f54da67d3779,sha256:9ca94340,15,reversal,mean_session_rank_ic,0.01434,0.00801,0.02092,p_holm=0.0125; breakeven=0.03bp one-way
+E01-reversal-30,2026-12-07,E01,293b038a2c0b,6a17d56574aaae5eee33b288f513f54da67d3779,sha256:9ca94340,30,reversal,mean_session_rank_ic,0.01544,0.00913,0.02182,p_holm=0.0125; breakeven=0.02bp one-way
+E01-reversal-60,2026-12-07,E01,0d53071109b9,6a17d56574aaae5eee33b288f513f54da67d3779,sha256:9ca94340,60,reversal,mean_session_rank_ic,0.01560,0.00891,0.02211,p_holm=0.0125; breakeven=0.28bp one-way
+E01-reversal-120,2026-12-07,E01,0f1c2e6d2b3c,6a17d56574aaae5eee33b288f513f54da67d3779,sha256:9ca94340,120,reversal,mean_session_rank_ic,0.01068,0.00418,0.01766,p_holm=0.042; breakeven=0.52bp one-way
+E01-reversal-close,2026-12-07,E01,d3ef0269e384,6a17d56574aaae5eee33b288f513f54da67d3779,sha256:9ca94340,close,reversal,mean_session_rank_ic,0.01053,0.00443,0.01690,p_holm=0.042; breakeven=-0.04bp one-way
+E01-momentum-15,2026-12-07,E01,877f7774b83e,6a17d56574aaae5eee33b288f513f54da67d3779,sha256:9ca94340,15,momentum,mean_session_rank_ic,-0.00481,-0.00991,0.00044,p_holm=0.897; breakeven=0.32bp one-way
+E01-momentum-30,2026-12-07,E01,b7e808ed9607,6a17d56574aaae5eee33b288f513f54da67d3779,sha256:9ca94340,30,momentum,mean_session_rank_ic,-0.00776,-0.01481,-0.00061,p_holm=0.561; breakeven=0.17bp one-way
+E01-momentum-60,2026-12-07,E01,a7246797de78,6a17d56574aaae5eee33b288f513f54da67d3779,sha256:9ca94340,60,momentum,mean_session_rank_ic,-0.00764,-0.01734,0.00200,p_holm=1.0; breakeven=0.20bp one-way
+E01-momentum-120,2026-12-07,E01,c6cd0985fdf0,6a17d56574aaae5eee33b288f513f54da67d3779,sha256:9ca94340,120,momentum,mean_session_rank_ic,-0.00551,-0.01843,0.00843,p_holm=1.0; breakeven=0.46bp one-way
+E01-momentum-close,2026-12-07,E01,6aba6c7cffce,6a17d56574aaae5eee33b288f513f54da67d3779,sha256:9ca94340,close,momentum,mean_session_rank_ic,-0.00884,-0.02594,0.00635,p_holm=1.0; breakeven=0.06bp one-way
+E01-ridge-15,2026-12-07,E01,5f105ac04a95,6a17d56574aaae5eee33b288f513f54da67d3779,sha256:9ca94340,15,ridge,mean_session_rank_ic,0.00647,0.00085,0.01236,p_holm=0.46799999999999997; breakeven=0.04bp one-way
+E01-ridge-30,2026-12-07,E01,fd4508dad59f,6a17d56574aaae5eee33b288f513f54da67d3779,sha256:9ca94340,30,ridge,mean_session_rank_ic,0.00613,-0.00023,0.01277,p_holm=0.889; breakeven=0.17bp one-way
+E01-ridge-60,2026-12-07,E01,4a75c7bea2f8,6a17d56574aaae5eee33b288f513f54da67d3779,sha256:9ca94340,60,ridge,mean_session_rank_ic,0.00536,-0.00396,0.01520,p_holm=1.0; breakeven=0.05bp one-way
+E01-ridge-120,2026-12-07,E01,c2ef52e2ad14,6a17d56574aaae5eee33b288f513f54da67d3779,sha256:9ca94340,120,ridge,mean_session_rank_ic,0.00698,-0.00590,0.02047,p_holm=1.0; breakeven=0.12bp one-way
+E01-ridge-close,2026-12-07,E01,9df8d1181a54,6a17d56574aaae5eee33b288f513f54da67d3779,sha256:9ca94340,close,ridge,mean_session_rank_ic,-0.00760,-0.02582,0.01049,p_holm=1.0; breakeven=-0.31bp one-way
+E01-hgb-15,2026-12-07,E01,ce96425490fb,6a17d56574aaae5eee33b288f513f54da67d3779,sha256:9ca94340,15,hgb,mean_session_rank_ic,0.00577,0.00051,0.01116,p_holm=0.561; breakeven=0.07bp one-way
+E01-hgb-30,2026-12-07,E01,f48709e19937,6a17d56574aaae5eee33b288f513f54da67d3779,sha256:9ca94340,30,hgb,mean_session_rank_ic,0.00609,0.00038,0.01157,p_holm=0.561; breakeven=0.17bp one-way
+E01-hgb-60,2026-12-07,E01,7e3e9dcf6183,6a17d56574aaae5eee33b288f513f54da67d3779,sha256:9ca94340,60,hgb,mean_session_rank_ic,0.00484,-0.00317,0.01330,p_holm=1.0; breakeven=-0.01bp one-way
+E01-hgb-120,2026-12-07,E01,3514252880e4,6a17d56574aaae5eee33b288f513f54da67d3779,sha256:9ca94340,120,hgb,mean_session_rank_ic,0.00260,-0.00705,0.01170,p_holm=1.0; breakeven=0.11bp one-way
+E01-hgb-close,2026-12-07,E01,1bc0d175e450,6a17d56574aaae5eee33b288f513f54da67d3779,sha256:9ca94340,close,hgb,mean_session_rank_ic,0.00018,-0.01138,0.01093,p_holm=1.0; breakeven=0.16bp one-way
+E01-hgb_clf-15,2026-12-07,E01,03ffa75a5140,6a17d56574aaae5eee33b288f513f54da67d3779,sha256:9ca94340,15,hgb_clf,mean_session_rank_ic,0.00891,0.00423,0.01330,p_holm=0.0125; breakeven=0.15bp one-way
+E01-hgb_clf-30,2026-12-07,E01,3f1ae83ae494,6a17d56574aaae5eee33b288f513f54da67d3779,sha256:9ca94340,30,hgb_clf,mean_session_rank_ic,0.00772,0.00275,0.01264,p_holm=0.076; breakeven=0.12bp one-way
+E01-hgb_clf-60,2026-12-07,E01,c49d4c9cf639,6a17d56574aaae5eee33b288f513f54da67d3779,sha256:9ca94340,60,hgb_clf,mean_session_rank_ic,0.00194,-0.00443,0.00823,p_holm=1.0; breakeven=0.07bp one-way
+E01-hgb_clf-120,2026-12-07,E01,f6846404070e,6a17d56574aaae5eee33b288f513f54da67d3779,sha256:9ca94340,120,hgb_clf,mean_session_rank_ic,0.00473,-0.00457,0.01422,p_holm=1.0; breakeven=0.39bp one-way
+E01-hgb_clf-close,2026-12-07,E01,7e8e005a20e3,6a17d56574aaae5eee33b288f513f54da67d3779,sha256:9ca94340,close,hgb_clf,mean_session_rank_ic,-0.00781,-0.02000,0.00456,p_holm=1.0; breakeven=-0.69bp one-way
+E01-canary_ridge-60,2026-12-07,E01,33faea3fc5cd,6a17d56574aaae5eee33b288f513f54da67d3779,sha256:9ca94340,60,canary_ridge,mean_session_rank_ic,-0.00067,-0.00768,0.00629,p_holm=None; breakeven=-0.08bp one-way
+E01-canary_hgb-60,2026-12-07,E01,f7a75fda4d17,6a17d56574aaae5eee33b288f513f54da67d3779,sha256:9ca94340,60,canary_hgb,mean_session_rank_ic,0.00125,-0.00352,0.00600,p_holm=None; breakeven=0.10bp one-way
