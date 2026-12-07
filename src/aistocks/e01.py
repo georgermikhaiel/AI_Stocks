@@ -104,11 +104,11 @@ class Selection:
     tried: list = field(default_factory=list)
 
 
-def fit_ridge(Xtr, ytr, Xva, yva, va_ctx, n_assets):
-    """Choose alpha by validation rank IC; refit on train+val."""
+def fit_ridge(Xtr, ytr, Xva, yva, va_ctx, n_assets, alphas=RIDGE_ALPHAS):
+    """Choose alpha by validation rank IC; refit on train+val. Default grid = E01's frozen grid."""
     sc = Standardizer().fit(Xtr)
     tried = []
-    for alpha in RIDGE_ALPHAS:
+    for alpha in alphas:
         m = Ridge(alpha=alpha).fit(sc.transform(Xtr), ytr)
         tried.append(({"alpha": alpha}, mean_ic(m.predict(sc.transform(Xva)), yva, *va_ctx, n_assets)))
     best = max(tried, key=lambda x: -np.inf if np.isnan(x[1]) else x[1])
@@ -118,19 +118,21 @@ def fit_ridge(Xtr, ytr, Xva, yva, va_ctx, n_assets):
     return (lambda X: model.predict(sc2.transform(X))), Selection(best[0], best[1], tried)
 
 
-def fit_hgb(Xtr, ytr, Xva, yva_cont, va_ctx, n_assets, classifier: bool, yva_cls=None):
-    """Choose (config, n_iter) by validation rank IC of the score vs the continuous label; refit on train+val."""
+def fit_hgb(Xtr, ytr, Xva, yva_cont, va_ctx, n_assets, classifier: bool, yva_cls=None,
+            grid=HGB_GRID, common=HGB_COMMON, stages_kept=HGB_STAGES):
+    """Choose (config, n_iter) by validation rank IC of the score vs the continuous label; refit on train+val.
+    Default grid = E01's frozen grid."""
     tried = []
     Est = HistGradientBoostingClassifier if classifier else HistGradientBoostingRegressor
-    for cfg in HGB_GRID:
-        m = Est(**HGB_COMMON, **cfg, random_state=0).fit(Xtr, ytr)
+    for cfg in grid:
+        m = Est(**common, **cfg, random_state=0).fit(Xtr, ytr)
         stages = m.staged_predict_proba(Xva) if classifier else m.staged_predict(Xva)
         for i, pred in enumerate(stages, start=1):
-            if i in HGB_STAGES:
+            if i in stages_kept:
                 score = _class_score(pred, m.classes_) if classifier else pred
                 tried.append(({**cfg, "max_iter": i}, mean_ic(score, yva_cont, *va_ctx, n_assets)))
     best = max(tried, key=lambda x: -np.inf if np.isnan(x[1]) else x[1])
-    params = {**HGB_COMMON, **best[0]}
+    params = {**common, **best[0]}
     yall = np.concatenate([ytr, yva_cls if classifier else yva_cont])
     model = Est(**params, random_state=0).fit(np.vstack([Xtr, Xva]), yall)
     if classifier:

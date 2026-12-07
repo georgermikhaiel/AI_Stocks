@@ -97,3 +97,60 @@
   - Special or irregular distributions missing from Yahoo would not be caught by the cadence check.
   - The `gap`/`prev_session_ret` features remain raw on ex-dates.
   - The E02 label builder (not written yet) must use `entitled_cash`.
+
+## 2026-12-07 — E02 prerequisites (no E02 run; draft updated for review)
+- **Splits in the feed** (`scripts/corporate_actions/validate_splits_in_feed.py` → `split_feed_validation.json`):
+  - The raw feed is unadjusted; gaps at the ex-date open equal −log(ratio) within 0.011.
+  - Extended-hours bars switch basis at the ex-date as `adjust_splits` assumes. No mixed basis, and no unlisted split-like jumps.
+  - **Volume across splits is unreliable:** raw 20-session median share volume after the five 2:1 ETF splits is 0.73–1.22× the
+    pre-split level, vs ~1.4× expected (2× split × ~0.7 December seasonal, from XLF/XLV). WMT 2.0× for 3:1, NVDA 7.7× for 10:1.
+  - E02 masks relative volume within 20 sessions after a split. E01's 5-session relvol baseline was affected for 7 × 5 rows (negligible; noted).
+- **Daily bars, features, labels** (`src/aistocks/daily.py`, `src/aistocks/e02.py`, `scripts/run_e02.py`):
+  - Dividend-aware overnight and close-to-close returns; entitlement-aware labels; staggered tranches; positive and shift controls.
+  - Per-row OOS scores saved.
+  - `fit_ridge`/`fit_hgb` take optional grids whose defaults are E01's; fold-1 h = 60 scores are identical to the frozen replay.
+- **Data-quality validation** (`scripts/e02_validate_daily_bars.py`): 819 × 30, no late opens, no stale closes. Every
+  dividend changes ret_1d exactly as intended. Labels end inside dev. Hindsight list NVDA, GOOG, META (price-only buy-and-hold).
+- **Tests:** 102 pass. Four dividend mutations and one embargo mutation are caught.
+  - A synthetic test caught my own generator error: a reversal planted overnight is already used up at a next-open entry.
+    The negative IC was correct behaviour; the generator was fixed.
+- **Grids fixed in the draft before any E02 output:** ridge α ∈ {0.1 … 1e6}; hgb with 15 leaves, min leaf {100, 400}, iterations {25, 50, 100, 200}.
+- No E02 smoke or real run yet; the pre-registration is not frozen.
+
+## 2026-12-07 — E02 smoke run: validity check failed; real-return economics exposed (pre-registration NOT frozen)
+- `run_e02.py --smoke` on dev data only (labels globally permuted). Canaries pass (ridge +0.0054 [−0.0075, +0.0181],
+  hgb +0.0015 [−0.0127, +0.0148]); positive control +0.571; all 8 primary tests Holm p ≥ 0.90.
+- **Shift control failed** (|−0.018 − 0.003| = 0.021 < 0.05). This was certain by construction: under permuted labels no
+  information, future or not, relates to the label. It is a smoke-mode design error, not a leak. Paused before freezing.
+- **Exposure (my error):** smoke mode permuted only the labels. The portfolio economics use real open-to-open returns from the
+  bars, so the label-free rules' smoke economics are their real OOS economics. Seen before noticing — break-even one-way:
+  reversal_1d −0.07 bp (H = 1) and 1.16 bp (H = 5); reversal_5d 1.39 bp (H = 1) and 11.50 bp (H = 5). Sharpe and net-return
+  fields in `E02_smoke_results.json` were not inspected. The IC results were not exposed (permuted labels).
+  The success criteria were fixed in the draft beforehand.
+- **Noise floor:** ridge and hgb trained on permuted labels show 11–13 bp break-even at H = 5 on real returns, so a ≥ 5 bp
+  break-even alone is weak evidence at H = 5.
+- **End-of-sample positions:** 20–54 held positions per strategy have no exit price at the end of the sample; their returns are set to 0 but costs are charged.
+- Proposed fixes awaiting approval: permute returns in smoke mode; shift control N/A in smoke; economics end at the last
+  closable session; record the exposure in the pre-registration.
+
+## 2026-12-07 — E02 smoke rerun after approved fixes: canaries failed (pre-registration NOT frozen)
+- Fixes applied (approved): smoke mode permutes portfolio returns as well as labels (`permuted_returns`); the shift control
+  is N/A in smoke mode; economics stop at the last closable session (`closable_sessions`). Missing period returns are now 0
+  everywhere. Tests: 105 pass; reverting the return permutation is caught by `test_smoke_permutes_portfolio_returns...`.
+- Smoke rerun (dev only): positive control +0.575 (pass). **Both shuffled-label canaries failed:** ridge −0.0165
+  [−0.0307, −0.0023], hgb −0.0174 [−0.0315, −0.0034]. All 8 primary tests have Holm p ≥ 0.90. The values changed from the first
+  smoke run (+0.0054, +0.0015) only because the return permutation now consumes RNG draws first.
+- Diagnostics (`scripts/diagnostics/`; permuted labels only, nothing real revealed):
+  - Fixed smoke canary scores vs 500 fresh label permutations: two-sided p 0.036 (ridge), 0.020 (hgb). The shift-control score
+    (−0.0177) gives 0.030.
+  - Across permutations these three ICs are nearly uncorrelated (r ≤ 0.19), so all three being ≈ −2.2 SD together is
+    improbable as a pure coincidence.
+  - The smoke label vector (seed 12345) is unbiased: 300 pure-noise scores give mean IC −0.0005 (SD 0.0078).
+  - Not resolved. Not re-seeded (that would game the check).
+- **Design point:** with two canaries each tested at 95%, a valid run is declared invalid by chance roughly 5–10% of the time.
+
+## 2026-12-07 — E02 multi-seed smoke: validity checks behave nominally
+- 30 smoke runs (seeds 1000–1029; labels and portfolio returns permuted; dev only).
+- Canary failures: ridge 1/30, hgb 0/30; runs invalidated by chance 1/30. Any primary Holm p < 0.05: 2/30 (nominal 5%).
+- Canary IC SD across seeds 0.006–0.007, inter-canary correlation 0.39.
+- The seed-12345 failure (−0.0165, −0.0174) is a ≈ 2.7–2.9 SD chance draw; no evidence of a leak. Canary rule kept unchanged.
