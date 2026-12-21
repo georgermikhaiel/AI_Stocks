@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from aistocks.e03 import (VolData, build_vol_design, ewma, fit_har, paired_bootstrap, permute_finite, qlike,
+from aistocks.e03 import (VolData, build_vol_design, ewma, fit_har, paired_bootstrap, paired_median, permute_finite, qlike,
                           risk_targeting_rmse, smear)
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -145,6 +145,25 @@ def test_paired_bootstrap_relative_improvement():
     assert r["rel_lo"] == pytest.approx(0.1) and r["diff_hi"] < 0
 
 
+def test_paired_median_ignores_a_few_shock_sessions():
+    rng = np.random.default_rng(6)
+    z = 1 + rng.random(500)
+    x = 0.95 * z  # 5% better on every session ...
+    x[:5] = z[:5] * 20  # ... except five shock sessions where it is far worse
+    med = paired_median(x, z, n_boot=500)
+    mean = paired_bootstrap(x, z, n_boot=500)
+    assert med["median_rel"] == pytest.approx(0.05) and med["median_lo"] > 0 and med["p"] < 0.01
+    assert med["win_rate"] == pytest.approx(0.99)
+    assert mean["rel_improvement"] < 0  # the mean is dominated by the shocks
+
+
+def test_paired_median_is_null_when_models_are_exchangeable():
+    rng = np.random.default_rng(7)
+    z = 1 + rng.random(600)
+    x = z * np.exp(rng.normal(0, 0.1, 600))
+    assert paired_median(x, z, n_boot=500)["median_lo"] < 0 < paired_median(x, z, n_boot=500)["median_hi"]
+
+
 def test_risk_targeting_perfect_forecast_is_close_to_target():
     rng = np.random.default_rng(5)
     n = 2000
@@ -166,6 +185,7 @@ def test_real_mode_on_synthetic_data_is_valid_and_har_beats_rw(real_run):
     assert ref[("rw", 1)]["vs_har"]["diff_lo"] > 0
     assert {r["horizon"] for r in out["table"]} == {1, 5}
     assert all("p_holm" in ref[(m, H)] for m in ("ridge", "hgb") for H in (1, 5))
+    assert all("primary_median_vs_har" in ref[(m, H)] for m in ("ridge", "hgb") for H in (1, 5))
 
 
 def test_every_model_is_scored_on_the_same_rows(real_run):

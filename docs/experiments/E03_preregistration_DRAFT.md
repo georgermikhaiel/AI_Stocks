@@ -70,15 +70,23 @@ finite ones); the 1-session term needs RV²_d. The H = 5 target needs all 5 sess
   history; embargo of H + 1 sessions between train | validation | test.
 
 ## Loss and evaluation (out-of-sample sessions only)
-- **QLIKE (primary):** L = RV²/F − log(RV²/F) − 1, where RV² is the realised target variance (mean over five sessions for H = 5).
+- **QLIKE (loss for every test):** L = RV²/F − log(RV²/F) − 1, where RV² is the realised target variance (mean over five sessions for H = 5).
   QLIKE ranks forecasts consistently even with a noisy volatility proxy and penalises under-prediction of risk more (Patton 2011).
 - **MSE on variance (secondary):** robust in the same sense, but dominated by a few high-volatility days.
 - **Same rows for every model:** a (session, asset) row counts only if every model has a forecast and the target is finite.
 - Per-session loss = mean over the assets in that session. Loss differences are tested on this per-session series with a
   stationary block bootstrap (mean block 10, 2,000 resamples), giving a 95% CI and a two-sided centred p-value
   (a Diebold–Mariano-type test that is robust to cross-asset dependence).
-- **Primary tests (4):** `ridge` vs `har` and `hgb` vs `har`, at H = 1 and H = 5, QLIKE difference. Holm over the 4.
-- **Relative improvement:** 1 − mean QLIKE(model) / mean QLIKE(har), with a bootstrap CI.
+- **Primary statistic (revised in draft, see Power):** for each session, the relative improvement
+  r_s = 1 − L_s(model) / L_s(har) of the per-session QLIKE; the primary statistic is the **median of r_s over sessions**,
+  with a 95% CI and two-sided centred p-value from the same stationary block bootstrap. It answers "does the learned
+  model forecast better on a typical session?" and cannot be decided by a handful of shock days. The share of sessions
+  with r_s > 0 (win rate) is reported alongside.
+- **Primary tests (4):** `ridge` vs `har` and `hgb` vs `har`, at H = 1 and H = 5, median r_s. Holm over the 4.
+- **Mean QLIKE (secondary, "crisis-day" result):** the mean per-session QLIKE difference and the relative improvement
+  1 − mean QLIKE(model) / mean QLIKE(har), each with a bootstrap CI. On development data about 2% of sessions
+  (Apr 2025, Aug 2024) carry 80–90% of this statistic's variance, so it is reported as a stress result resting on about
+  ten shock days, not as evidence about typical days.
 
 ## Validity controls (H = 1; the run is invalid unless all pass)
 1. **Positive control (timing and ranking live):** `har` beats `rw` on QLIKE with a CI excluding 0. This is expected
@@ -108,16 +116,29 @@ finite ones); the 1-session term needs RV²_d. The H = 5 target needs all 5 sess
 
 ## Success criteria (stated in advance)
 - **Learned model beats HAR:** at least one of the 4 primary tests has Holm p < 0.05 favouring the learned model **and** a
-  relative QLIKE improvement of at least **3%** at that horizon. Smaller statistically significant gains are reported as
+  median per-session relative QLIKE improvement of at least **3%** at that horizon. Smaller statistically significant gains are reported as
   "detectable but not material".
 - **HAR beats the learned models:** reported in the same way. It does not invalidate the run.
 
-## Power (to be completed before freezing)
+## Power
 The E02 lesson applies: a null that shuffles labels across all rows understates the SE when assets share common factors.
 Before freezing, the SE of the mean per-session QLIKE difference will be estimated **without any learned model**, from the
 difference between two baselines (`ewma` − `rw`) on development data, by stationary block bootstrap. This exposes how the
 baselines perform, not the tested comparison. The minimum detectable relative improvement (80% power, Holm over 4) will
 then be stated here. If it exceeds 3%, the criterion or the design will be revised *before* freezing.
+
+**Results (`E03_power.json`, 80% power, Holm over 4, z = 3.34):**
+
+| Proxy pair | Statistic | MDE H = 1 | MDE H = 5 |
+|---|---|---|---|
+| ewma − rw (as drafted) | mean QLIKE, relative | 55% | 28% |
+| ewma(0.94) − ewma(0.97) | mean QLIKE, relative | 23% | 22% |
+| ewma(0.94) − ewma(0.97) | **median r_s (primary)** | **8.6%** | **12.6%** |
+
+The mean-QLIKE design was revised because per-session differences are extremely heavy-tailed (kurtosis 244 / 96; top 2%
+of sessions carry 91% / 78% of the variance). The median primary cuts the detectable effect by about 2–3×, but it
+**still exceeds the 3% materiality bar**: gains between 3% and roughly 9–13% may go undetected. Decision on this gap
+pending (owner).
 
 ## Prerequisites — status
 | # | Item | Status |
@@ -126,7 +147,7 @@ then be stated here. If it exceeds 3%, the criterion or the design will be revis
 | 2 | Earnings dates for the 15 single stocks from SEC 8-K item 2.02 filing times (data.sec.gov), development window only, holdout-guarded as for dividends | Approved by the owner; waiting for data.sec.gov on the sandbox allowlist. Without them, earnings-day jumps are a known blind spot |
 | 3 | E03 runner with smoke mode that permutes the **targets and the realised variances used in every secondary metric** | Done (`src/aistocks/e03.py`, `scripts/run_e03.py`). Real-data smoke run: all applicable controls pass. Note: in smoke mode the 4 primary tests all favour the learned models (≈ 2% QLIKE) because per-asset HAR pays estimation noise that pooled models avoid (`har_pooled` shows the same gain); smoke therefore checks the controls, not the primary tests' false-positive rate |
 | 4 | Controls that can fail, tested on synthetic data | Done (`tests/test_e03.py`): each control is shown to fail when its failure condition is planted. Planted-signal noise revised (see control 2) |
-| 5 | Power estimate from the baseline-difference null | Run (`E03_power.json`), two proxies. ewma − rw: block SE 0.037 / 0.016, minimum detectable relative improvement 55% (H = 1) / 28% (H = 5). ewma(0.94) − ewma(0.97), two highly correlated forecasts: SE 0.016 / 0.012, MDE **23% / 22%**. Both far above the 3% bar. Cause: per-session QLIKE differences are extremely heavy-tailed (kurtosis 244 / 96); the top 2% of sessions (Apr 2025 tariff shock, Aug 2024) carry 91% / 78% of the variance. **Design revision pending (owner)** |
+| 5 | Power estimate from the baseline-difference null | Run; see Power. Primary revised to the median per-session relative improvement; its MDE (8.6% / 12.6%) still exceeds 3%. **Decision pending (owner)** |
 
 ## Known limitations, accepted in advance
 - One regime (2023–2026), with two volatility shocks (Aug 2024, Apr 2025). Rare high-volatility episodes dominate the losses.

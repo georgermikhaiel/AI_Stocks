@@ -294,6 +294,30 @@ def paired_bootstrap(x: np.ndarray, z: np.ndarray, mean_block=10, n_boot=2000, s
             "rel_hi": float(np.quantile(br, 0.975)), "n_sessions": int(ok.sum())}
 
 
+def session_rel_improvement(x: np.ndarray, z: np.ndarray) -> np.ndarray:
+    """Per-session relative improvement 1 - L_model / L_ref of aligned per-session losses (NaN where undefined)."""
+    with np.errstate(invalid="ignore", divide="ignore"):
+        r = 1 - x / z
+    return np.where(np.isfinite(r), r, np.nan)
+
+
+def paired_median(x: np.ndarray, z: np.ndarray, mean_block=10, n_boot=2000, seed=0):
+    """Primary E03 statistic: the median over sessions of the per-session relative improvement 1 - L_model / L_ref,
+    with a stationary-block-bootstrap 95% CI and a two-sided centred p-value. Positive = the model has lower loss on
+    the typical session. A few shock sessions cannot dominate it, unlike the mean QLIKE difference."""
+    r = session_rel_improvement(x, z)
+    r = r[np.isfinite(r)]
+    if not len(r):  # reference loss zero on every session (only in planted-failure tests)
+        return {"median_rel": float("nan"), "median_lo": float("nan"), "median_hi": float("nan"), "p": 1.0,
+                "win_rate": float("nan"), "n_sessions": 0}
+    rng = np.random.default_rng(seed)
+    boots = np.array([np.median(r[stationary_bootstrap_indices(len(r), mean_block, rng)]) for _ in range(n_boot)])
+    m = float(np.median(r))
+    p = max(float(np.mean(np.abs(boots - m) >= abs(m))), 1.0 / n_boot)
+    return {"median_rel": m, "median_lo": float(np.quantile(boots, 0.025)), "median_hi": float(np.quantile(boots, 0.975)),
+            "p": p, "win_rate": float(np.mean(r > 0)), "n_sessions": int(len(r))}
+
+
 def scaling_factor(num_sq: np.ndarray, tv: np.ndarray, a: np.ndarray, rows: np.ndarray, A: int) -> np.ndarray:
     """(A,) per-asset ratio sum(num²) / sum(tv) over `rows` with both finite (fitting data only). NaN if none."""
     ok = rows & np.isfinite(num_sq) & np.isfinite(tv)

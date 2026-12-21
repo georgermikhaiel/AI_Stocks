@@ -22,7 +22,7 @@ from aistocks.daily import build_daily
 from aistocks.dataset import load_events
 from aistocks.dividends import dividend_matrix, load_dividends
 from aistocks.e01 import holm
-from aistocks.e03 import (ETFS, EWMA_LAMBDA, ewma, HGB_COMMON, HGB_GRID, HGB_STAGES, HORIZONS, RIDGE_ALPHAS, VolData,
+from aistocks.e03 import (ETFS, EWMA_LAMBDA, ewma, paired_median, session_rel_improvement, HGB_COMMON, HGB_GRID, HGB_STAGES, HORIZONS, RIDGE_ALPHAS, VolData,
                           VolDesign, baseline_forecasts, build_vol_design, coverage, dev_session_range, fit_har,
                           fit_hgb_q, fit_ridge_q, har_cube, load_earnings, month_index, paired_bootstrap,
                           permute_finite, qlike, risk_targeting_rmse, scaling_factor, session_means, shifted_har,
@@ -157,8 +157,9 @@ def evaluate(v, D, Y, F, test_sessions, inext, oo, k_cal, k_tot, *, smoke, horiz
             if m != "har":
                 row["vs_har"] = paired_bootstrap(ls[(m, H)], ls[("har", H)], n_boot=n_boot)
                 row["vs_har_mse"] = paired_bootstrap(ls[(m, H, "mse")], ls[("har", H, "mse")], n_boot=n_boot)
-            if m in LEARNED:
-                pvals[(m, H)] = row["vs_har"]["p"]
+            if m in LEARNED:  # primary: median per-session relative improvement over har
+                row["primary_median_vs_har"] = paired_median(ls[(m, H)], ls[("har", H)], n_boot=n_boot)
+                pvals[(m, H)] = row["primary_median_vs_har"]["p"]
             table.append(row)
     adj = holm(pvals)
     ref = {(r["model"], r["horizon"]): r for r in table}
@@ -178,11 +179,11 @@ def evaluate(v, D, Y, F, test_sessions, inext, oo, k_cal, k_tot, *, smoke, horiz
 
     verdict = []
     for (m, H), p in adj.items():
-        vh = ref[(m, H)]["vs_har"]
-        if p < 0.05 and vh["mean_diff"] < 0:
+        pm = ref[(m, H)]["primary_median_vs_har"]
+        if p < 0.05 and pm["median_rel"] > 0:
             verdict.append({"model": m, "horizon": H, "result": "learned beats HAR (material)"
-                            if vh["rel_improvement"] >= MATERIAL_REL else "learned beats HAR (detectable, not material)"})
-        elif p < 0.05 and vh["mean_diff"] > 0:
+                            if pm["median_rel"] >= MATERIAL_REL else "learned beats HAR (detectable, not material)"})
+        elif p < 0.05 and pm["median_rel"] < 0:
             verdict.append({"model": m, "horizon": H, "result": "HAR beats learned"})
         else:
             verdict.append({"model": m, "horizon": H, "result": "no significant difference"})
@@ -268,7 +269,10 @@ def power(v: VolData, D: VolDesign | None = None, n_boot=2000, mean_block=10, se
         se = float(boots.std(ddof=1))
         se_iid = float(d.std(ddof=1) / np.sqrt(len(d)))
         mde_abs = z * se
-        out.append({"horizon": H, "pair": "ewma094-rw" if second_lambda is None else f"ewma094-ewma{second_lambda:g}",
+        r_s = session_rel_improvement(le, lr)[ok]
+        bm = np.array([np.median(r_s[stationary_bootstrap_indices(len(r_s), mean_block, rng)]) for _ in range(n_boot)])
+        out.append({"horizon": H, "median_rel": float(np.median(r_s)), "se_median_rel_block": float(bm.std(ddof=1)),
+                    "mde_median_rel": float(z * bm.std(ddof=1)), "pair": "ewma094-rw" if second_lambda is None else f"ewma094-ewma{second_lambda:g}",
                     "mean_diff": float(d.mean()), "n_sessions": int(ok.sum()), "n_rows": int(rows.sum()),
                     "se_block": se, "se_iid": se_iid, "z_holm4_80pct": float(z), "mde_abs": mde_abs,
                     "qlike_ewma": float(le[ok].mean()), "mde_rel_vs_ewma": mde_abs / float(le[ok].mean())})
