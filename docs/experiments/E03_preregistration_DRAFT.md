@@ -83,7 +83,10 @@ finite ones); the 1-session term needs RV²_d. The H = 5 target needs all 5 sess
 ## Validity controls (H = 1; the run is invalid unless all pass)
 1. **Positive control (timing and ranking live):** `har` beats `rw` on QLIKE with a CI excluding 0. This is expected
    with near certainty, so failure means a bug.
-2. **Planted-signal control:** `ridge` with one extra input = y_1 + noise of equal variance must reduce QLIKE vs `har` by > 30%.
+2. **Planted-signal control:** `ridge` with one extra input = y_1 + Gaussian noise whose SD equals the SD of pooled
+   log-HAR residuals on the fold's fitting data must reduce QLIKE vs `har` by > 30%. (Revised in draft: noise with the
+   variance of y_1 itself failed this threshold on synthetic data with a correct pipeline, at 24.5%, because HAR already
+   explains most of y_1's variance; the planted input then adds less information than the threshold assumes.)
 3. **Shuffled-target canaries:** `ridge` and `hgb` trained on targets permuted across all (session, asset) rows of the
    fitting data must **not** beat a constant forecast equal to the training grand mean (smeared): the upper end of the CI
    of QLIKE(canary) − QLIKE(grand mean) must be ≥ 0. Shuffling only in time would not work: lagged RV still identifies
@@ -121,9 +124,9 @@ then be stated here. If it exceeds 3%, the criterion or the design will be revis
 |---|---|---|
 | 1 | 5-minute subsampled RV builder with oracle, gap, early-close and causality tests | Done (`src/aistocks/volatility.py`, `tests/test_volatility_e03.py`) |
 | 2 | Earnings dates for the 15 single stocks from SEC 8-K item 2.02 filing times (data.sec.gov), development window only, holdout-guarded as for dividends | Approved by the owner; waiting for data.sec.gov on the sandbox allowlist. Without them, earnings-day jumps are a known blind spot |
-| 3 | E03 runner with smoke mode that permutes the **targets and the realised variances used in every secondary metric** | To do |
-| 4 | Controls that can fail, tested on synthetic data | To do |
-| 5 | Power estimate from the baseline-difference null | To do |
+| 3 | E03 runner with smoke mode that permutes the **targets and the realised variances used in every secondary metric** | Done (`src/aistocks/e03.py`, `scripts/run_e03.py`). Real-data smoke run: all applicable controls pass. Note: in smoke mode the 4 primary tests all favour the learned models (≈ 2% QLIKE) because per-asset HAR pays estimation noise that pooled models avoid (`har_pooled` shows the same gain); smoke therefore checks the controls, not the primary tests' false-positive rate |
+| 4 | Controls that can fail, tested on synthetic data | Done (`tests/test_e03.py`): each control is shown to fail when its failure condition is planted. Planted-signal noise revised (see control 2) |
+| 5 | Power estimate from the baseline-difference null | Run (`E03_power.json`): block SE 0.037 (H = 1), 0.016 (H = 5); minimum detectable relative improvement 55% and 28% of the ewma loss, far above 3%. The ewma − rw proxy is dominated by the random walk's noise and is likely far too pessimistic for ridge − har. **Decision pending (owner)** |
 
 ## Known limitations, accepted in advance
 - One regime (2023–2026), with two volatility shocks (Aug 2024, Apr 2025). Rare high-volatility episodes dominate the losses.
