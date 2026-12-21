@@ -186,3 +186,10 @@
 - **Exploratory:** without own-earnings rows, ridge H = 1 falls to +1.5% [−0.9, +4.6]. The win is mostly the earnings calendar.
 - Calibration good for all models; HAR under-covers on event days. Risk targeting: small differences (ridge 0.235, har 0.244).
 - Recommended next (owner): pre-registered HAR-with-event-dummies vs ridge before any neural model.
+
+## 2026-12-20 — E04 frozen and run (dev only): ridge ≈ HAR with event dummies
+- Owner added control 2b (earlier-shift) before freezing; frozen code `c318a06`, pre-registration `8e712b0`. Holdout untouched.
+- **Validity:** all pass (harx vs har on earnings rows −91.5% loss; later/earlier misdated flags keep −1.7% / −2.2%; reuse exact).
+- **Primary:** ridge vs harx, H = 1: median +1.2% [−1.1, +3.2], p 0.27 → no significant difference. Decision row "Otherwise".
+- This confirms E03's exploratory suggestion on the same data; not an independent finding.
+- HAR-X is the risk component (earnings +1.23 log variance, FOMC +0.48, CPI/NFP +0.17). No neural volatility model on this data.

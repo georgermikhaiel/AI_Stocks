@@ -56,3 +56,4 @@ E03-har-5,2026-12-21,E03,118ffea7a7f7,e191b836b802cf35ac911c61f14cbe66a04ce57c,s
 E03-har_pooled-5,2026-12-21,E03,477442bc9abe,e191b836b802cf35ac911c61f14cbe66a04ce57c,sha256:9ca94340,5,har_pooled,qlike_minus_har,-0.02140,-0.08186,0.01299,p_holm=None; run_valid=True
 E03-ridge-5,2026-12-21,E03,52d72fcd3988,e191b836b802cf35ac911c61f14cbe66a04ce57c,sha256:9ca94340,5,ridge,qlike_minus_har,-0.01198,-0.03018,-0.00081,p_holm=0.419; run_valid=True
 E03-hgb-5,2026-12-21,E03,c75813524570,e191b836b802cf35ac911c61f14cbe66a04ce57c,sha256:9ca94340,5,hgb,qlike_minus_har,0.01971,0.00094,0.05429,p_holm=0.3705; run_valid=True
+E04-ridge_vs_harx-1,2026-12-21,E04,8e88828c4256,8e712b043bd6587149f3e0c661be30cc87cf57a3,sha256:9ca94340,1,ridge_vs_harx,median_session_rel_qlike,0.01221,-0.01061,0.03231,p=0.2715; run_valid=True
