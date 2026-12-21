@@ -37,12 +37,23 @@
       "rel_hi": 0.3555897672345618,
       "n_sessions": 85
     },
+    "shift_early_earnings_rows": {
+      "mean_diff": -0.15538201706756935,
+      "diff_lo": -0.23942779491442692,
+      "diff_hi": -0.05985646600052715,
+      "p": 0.001,
+      "rel_improvement": 0.24276898657704649,
+      "rel_lo": 0.10567331666045626,
+      "rel_hi": 0.3557215537746712,
+      "n_sessions": 85
+    },
     "reuse_reproduced": 0.06798990820721512,
     "reuse_reference": 0.06798990820721512
   },
   "validity": {
     "positive_harx_beats_har_on_earnings": null,
     "shift_loses_half_the_gain": null,
+    "shift_early_loses_half_the_gain": null,
     "reuse_integrity": true,
     "run_valid": true
   },

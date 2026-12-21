@@ -40,9 +40,10 @@ def e03_reference(e03_json=E03_JSON) -> float:
 
 
 def run(v: VolData, D: VolDesign, e03: dict, e03_ref: float, *, smoke=False, seed=12345, initial=run_e03.INITIAL,
-        step=run_e03.STEP, val_frac=run_e03.VAL_FRAC, horizons=HORIZONS, n_boot=2000, earnings_shift=1):
-    """e03: arrays from E03_oos_forecasts.npz (keys target_H, F_<model>_H). `earnings_shift` exists only so tests can
-    make the shift control fail (0 = no shift); the pre-registered run uses the default."""
+        step=run_e03.STEP, val_frac=run_e03.VAL_FRAC, horizons=HORIZONS, n_boot=2000, earnings_shift=1,
+        earnings_shift_early=-1):
+    """e03: arrays from E03_oos_forecasts.npz (keys target_H, F_<model>_H). `earnings_shift` and `earnings_shift_early`
+    exist only so tests can make the shift controls fail (0 = no shift); the pre-registered run uses the defaults."""
     S, A, N = D.S, D.A, len(D.s)
     rng = np.random.default_rng(seed)
     Y = {H: np.asarray(e03[f"target_{H}"], float) for H in horizons}
@@ -66,7 +67,7 @@ def run(v: VolData, D: VolDesign, e03: dict, e03_ref: float, *, smoke=False, see
         inext, oo = permute_finite(inext, rng), permute_finite(oo, rng)
 
     H3 = D.har
-    F = {(m, H): np.full(N, np.nan) for m in ("harx", "harx_asset", "harx_shift") for H in horizons}
+    F = {(m, H): np.full(N, np.nan) for m in ("harx", "harx_asset", "harx_shift", "harx_shift_early") for H in horizons}
     coefs, k_cal, k_tot = [], np.full(N, np.nan), np.full(N, np.nan)
     for H in horizons:
         y = Y[H]
@@ -80,6 +81,8 @@ def run(v: VolData, D: VolDesign, e03: dict, e03_ref: float, *, smoke=False, see
             if H == 1:
                 Es = event_inputs(v, 1, earnings_shift=earnings_shift)
                 F[("harx_shift", H)][te] = fit_harx(H3, Es, y, fit, te)[0][te]
+                Ee = event_inputs(v, 1, earnings_shift=earnings_shift_early)
+                F[("harx_shift_early", H)][te] = fit_harx(H3, Ee, y, fit, te)[0][te]
                 tvf = np.exp(y)
                 k_cal[te] = scaling_factor(inext ** 2, tvf, D.a, fit, A)[D.a[te]]
                 k_tot[te] = scaling_factor(oo ** 2, tvf, D.a, fit, A)[D.a[te]]
@@ -110,11 +113,14 @@ def run(v: VolData, D: VolDesign, e03: dict, e03_ref: float, *, smoke=False, see
     er = rows[1] & earn
     pos = paired_bootstrap(loss("harx", 1, er), loss("har", 1, er), n_boot=n_boot)
     shf = paired_bootstrap(loss("harx_shift", 1, er), loss("har", 1, er), n_boot=n_boot)
-    out["controls"] = {"positive_earnings_rows": pos, "shift_earnings_rows": shf, "reuse_reproduced": reproduced,
+    she = paired_bootstrap(loss("harx_shift_early", 1, er), loss("har", 1, er), n_boot=n_boot)
+    out["controls"] = {"positive_earnings_rows": pos, "shift_earnings_rows": shf, "shift_early_earnings_rows": she, "reuse_reproduced": reproduced,
                        "reuse_reference": e03_ref}
     out["validity"] = {
         "positive_harx_beats_har_on_earnings": None if smoke else pos["diff_hi"] < 0,
         "shift_loses_half_the_gain": None if smoke else shf["rel_improvement"] <= SHIFT_MAX_KEEP * pos["rel_improvement"],
+        "shift_early_loses_half_the_gain":
+            None if smoke else she["rel_improvement"] <= SHIFT_MAX_KEEP * pos["rel_improvement"],
         "reuse_integrity": round(reproduced, 3) == round(e03_ref, 3),
     }
     out["validity"]["run_valid"] = all(x for x in out["validity"].values() if x is not None)

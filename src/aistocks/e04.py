@@ -27,11 +27,16 @@ def event_next_flags(v: VolData) -> dict[str, np.ndarray]:
 def event_inputs(v: VolData, H: int = 1, earnings_shift: int = 0) -> np.ndarray:
     """(N, 4) event counts over sessions d+1 .. d+H (H = 1: 0/1 flags). Sessions beyond the sample count as no event.
 
-    earnings_shift = k moves every earnings flag k sessions later (shift control: the input then names the wrong day)."""
+    earnings_shift = k moves every earnings flag k sessions later (k > 0) or |k| sessions earlier (k < 0); shift controls:
+    the input then names the wrong day."""
     f = event_next_flags(v)
-    if earnings_shift:
+    k = earnings_shift
+    if k:
         e = np.zeros_like(f["earnings"])
-        e[earnings_shift:] = f["earnings"][:-earnings_shift]
+        if k > 0:
+            e[k:] = f["earnings"][:-k]
+        else:
+            e[:k] = f["earnings"][-k:]
         f["earnings"] = e
     cols = []
     for k in EVENTS:

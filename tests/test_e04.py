@@ -73,6 +73,9 @@ def test_event_inputs_flags_counts_and_shift():
     Es = event_inputs(v, 1, earnings_shift=1)
     assert np.array_equal(Es.reshape(S, A, 4)[1:, :, 0], v.earnings_next[:-1])
     assert (Es.reshape(S, A, 4)[0, :, 0] == 0).all()
+    Ee = event_inputs(v, 1, earnings_shift=-1)
+    assert np.array_equal(Ee.reshape(S, A, 4)[:-1, :, 0], v.earnings_next[1:])
+    assert (Ee.reshape(S, A, 4)[-1, :, 0] == 0).all()
 
 
 def test_fit_harx_recovers_event_coefficient():
@@ -126,6 +129,7 @@ def test_smoke_mode_passes_applicable_controls(vol, e03):
     out, _ = run_e04.run(vol, build_vol_design(vol), *e03, smoke=True, seed=3, **E04_FAST)
     v = out["validity"]
     assert v["positive_harx_beats_har_on_earnings"] is None and v["shift_loses_half_the_gain"] is None
+    assert v["shift_early_loses_half_the_gain"] is None
     assert v["reuse_integrity"] and v["run_valid"]
 
 
@@ -141,6 +145,18 @@ def test_positive_control_fails_when_event_dates_are_wrong():
 def test_shift_control_fails_without_a_shift(vol, e03):
     out, _ = run_e04.run(vol, build_vol_design(vol), *e03, earnings_shift=0, horizons=(1,), **E04_FAST)
     assert out["validity"]["shift_loses_half_the_gain"] is False
+
+
+def test_early_shift_control_fails_without_a_shift(vol, e03):
+    out, _ = run_e04.run(vol, build_vol_design(vol), *e03, earnings_shift_early=0, horizons=(1,), **E04_FAST)
+    assert out["validity"]["shift_early_loses_half_the_gain"] is False and not out["validity"]["run_valid"]
+
+
+def test_early_shift_control_passes_on_correct_data(real):
+    out, _ = real
+    c = out["controls"]
+    assert out["validity"]["shift_early_loses_half_the_gain"]
+    assert c["shift_early_earnings_rows"]["rel_improvement"] < 0.5 * c["positive_earnings_rows"]["rel_improvement"]
 
 
 def test_reuse_integrity_fails_when_reused_forecasts_differ(vol, e03):
