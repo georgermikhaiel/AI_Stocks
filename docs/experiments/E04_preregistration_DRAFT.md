@@ -63,10 +63,10 @@ close to the 3% bar. Gains between 3% and 4% may be missed; a null is reported a
 ## Prerequisites
 | # | Item | Status |
 |---|---|---|
-| 1 | `harx`, `harx_asset`, five-session event counts, with unit tests (coefficient recovery, causality, pooled-event estimation) | To do |
-| 2 | Runner that loads E03's saved forecasts, checks reuse integrity, fits `harx` on E03's folds | To do |
-| 3 | Controls shown to fail on synthetic data (event input removed; wrong date) | To do |
-| 4 | Smoke run with targets permuted | To do |
+| 1 | `harx`, `harx_asset`, five-session event counts, with unit tests (coefficient recovery, causality, pooled-event estimation) | Done (`src/aistocks/e04.py`, `tests/test_e04.py`) |
+| 2 | Runner that loads E03's saved forecasts, checks reuse integrity, fits `harx` on E03's folds | Done (`scripts/run_e04.py`); evaluation rows identical to E03's (17,040 / 16,920) |
+| 3 | Controls shown to fail on synthetic data (event input removed; wrong date) | Done: positive fails with decoy event dates; shift fails with no shift; reuse integrity fails when the reference differs. Synthetic magnitudes: harx cuts earnings-row loss 88% vs har; one-session-late flags keep −10% |
+| 4 | Smoke run with targets permuted | Done (`E04_smoke_results.json`): applicable controls pass; reuse reproduces E03's +0.06799 exactly. The smoke primary favours `harx` strongly, by construction: `harx` is refit on permuted targets while `ridge` is reused as fitted on real ones, so smoke checks the controls and plumbing, not the primary test's false-positive rate |
 
 ## Trial accounting
 1 primary test, 3 controls and the secondary comparisons are logged in `TRIALS.csv`. Cumulative trials before E04: 57.
