@@ -1,0 +1,97 @@
+{
+  "dev_earnings_rows": {
+    "n_events": 135,
+    "mean": 1.1666114112003887,
+    "sd": 1.0321930845165872,
+    "median": 0.9844358097068022,
+    "share_harx_better": 0.8814814814814815
+  },
+  "dev_earnings_sessions": {
+    "n_sessions": 85,
+    "mean": 1.2686288399060763,
+    "sd": 1.0061080086499683
+  },
+  "H01": {
+    "n_events": 27,
+    "n_sessions": 15,
+    "test": "one-sample t on per-session mean reduction",
+    "power": {
+      "1x dev effect": 0.9948741209143777,
+      "0.5x dev effect": 0.6226164426002228,
+      "0.25x dev effect": 0.2066098203532615
+    }
+  },
+  "dev_noevent_tv_over_F": {
+    "n": 14712,
+    "mean": 1.0470395036665907,
+    "sd": 0.7306769078410551
+  },
+  "F01_per_category": {
+    "calendar_miss": {
+      "multiplier": 3.4212295362896734,
+      "gain_if_hit": 1.3051229719396291,
+      "gain_if_miss": -0.48900237179380474,
+      "break_even_hit_rate": 0.2725575297744968,
+      "by_hit_rate": {
+        "0.4": {
+          "mean_gain_per_flag": 0.2286477656995689,
+          "sd": 1.4781113004279236,
+          "flags_for_80pct_power": 328.01065973803213
+        },
+        "0.5": {
+          "mean_gain_per_flag": 0.40806030007291216,
+          "sd": 1.5821589711397224,
+          "flags_for_80pct_power": 117.99379080608843
+        },
+        "0.6": {
+          "mean_gain_per_flag": 0.5874728344462555,
+          "sd": 1.6605009149297538,
+          "flags_for_80pct_power": 62.70616882182063
+        },
+        "0.8": {
+          "mean_gain_per_flag": 0.9462979031929425,
+          "sd": 1.752770007898995,
+          "flags_for_80pct_power": 26.927852390803665
+        },
+        "1.0": {
+          "mean_gain_per_flag": 1.3051229719396291,
+          "sd": 1.7690763840987211,
+          "flags_for_80pct_power": 14.421084087763376
+        }
+      }
+    },
+    "material_unscheduled": {
+      "multiplier": 1.6160744021928934,
+      "gain_if_hit": 0.16505423629373864,
+      "gain_if_miss": -0.08085115176724059,
+      "break_even_hit_rate": 0.32878967152680383,
+      "by_hit_rate": {
+        "0.4": {
+          "mean_gain_per_flag": 0.017511003457151106,
+          "sd": 0.37697648478630263,
+          "flags_for_80pct_power": 3637.5926215701534
+        },
+        "0.5": {
+          "mean_gain_per_flag": 0.042101542263249025,
+          "sd": 0.3939796194003644,
+          "flags_for_80pct_power": 687.3202022282197
+        },
+        "0.6": {
+          "mean_gain_per_flag": 0.06669208106934695,
+          "sd": 0.4088021792093654,
+          "flags_for_80pct_power": 294.9072657694295
+        },
+        "0.8": {
+          "mean_gain_per_flag": 0.1158731586815428,
+          "sd": 0.43276970386178976,
+          "flags_for_80pct_power": 109.48525033277649
+        },
+        "1.0": {
+          "mean_gain_per_flag": 0.16505423629373864,
+          "sd": 0.4501360401531103,
+          "flags_for_80pct_power": 58.37700746746575
+        }
+      }
+    }
+  }
+}

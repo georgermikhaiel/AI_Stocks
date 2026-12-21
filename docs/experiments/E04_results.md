@@ -79,3 +79,10 @@ somewhat too narrow on earnings days, 135 rows).
 - No neural volatility model on this data.
 - Remaining choices for the owner: a forward test (including the Claude event-lookup idea for unscheduled events), a
   write-up and stop, or a broader-data purchase.
+
+## Limitation noted after the run (2026-12-20, from the F01 quant review)
+The earnings flags in E03 and E04 come from SEC 8-K filing times, and every one of the 210 development events was filed
+after the prior close, i.e. after the decision. The flags therefore assume a published earnings calendar that matches
+the filings exactly. Large caps pre-announce their dates, so this is realistic, but it is a hindsight proxy, and the
+selection rule (company median day-of-quarter) uses the whole sample. Any live use must take dates from snapshots of
+pre-announced calendars (see F01). No E03/E04 number changes.

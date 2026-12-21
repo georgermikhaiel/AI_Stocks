@@ -86,3 +86,10 @@ the next step is one small cross-asset neural volatility model against it.
 Recommended amendment for the owner: before any neural model, run a short pre-registered check of **HAR with an
 earnings (and macro) dummy** against `ridge`. If HAR-X matches ridge, the simple model is the risk component and the
 neural step has little room to add value on this data; if ridge still wins on non-event days, the neural step is justified.
+
+## Errata to the frozen pre-registration's references (added 2026-12-20; protocol unaffected)
+A literature check found: Patton (2011) is "Volatility forecast comparison using imperfect volatility proxies", pp.
+246–256; Liu, Patton & Sheppard (2015) is subtitled "A comparison of realized measures across multiple asset classes",
+pp. 293–311; Duan (1983) could not be verified by the check (to confirm); Moreira & Muir (2017) is contested — a 2020
+*J. Financial Economics* study found volatility-managed portfolios do not systematically beat unmanaged ones out of
+sample. E03 used Moreira & Muir only to explain why volatility-timed returns were *not* tested, so no result changes.

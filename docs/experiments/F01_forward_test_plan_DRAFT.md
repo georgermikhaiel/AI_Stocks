@@ -1,170 +1,173 @@
-# F01 — Forward test of the HAR-X risk model, with a Claude event lookup (DRAFT PLAN)
+# F01 — Forward test of the HAR-X risk model, with a Claude event lookup (DRAFT PLAN, rev. 2)
 
-Status: **DRAFT.** Nothing has been bought, no account created, no API called, holdout not loaded. Every cost below
-needs the owner's approval (checklist at the end). A one-shot holdout check is proposed separately in
-`H01_holdout_check_proposal_DRAFT.md`.
+Status: **DRAFT.** Nothing bought, no account created, no API called, holdout prices not loaded. Revision 2 addresses
+an independent quant review and a literature check (2026-12-20; findings and fixes logged at the end). Decisions that
+need the owner are marked **[OWNER]**. A one-shot holdout check is proposed separately (`H01_holdout_check_proposal_DRAFT.md`).
 
 ## 1. Objective
 
-**Does the project's risk model forecast tomorrow's volatility well on data it has never seen, and does a Claude lookup
-of unscheduled events make those forecasts better?**
+**Does the project's risk model forecast next-session volatility well on data it has never seen, and does a Claude
+lookup of unscheduled events make those forecasts better than a simple mechanical news rule?**
 
-This tests **volatility forecasting** (how much an asset will move), **not trading profitability**. No positions, no
-returns, no Sharpe ratios are claimed. A good risk model is useful for sizing positions and for knowing when the system
-lacks information; it does not say which way prices will go.
+This tests **volatility forecasting**, **not trading profitability**: no positions, returns or Sharpe ratios.
 
-### Where E01–E04 leave the project (for the owner to confirm the direction)
-
+### Where E01–E04 leave the project
 | Step | Question | Answer |
 |---|---|---|
-| E00–E02 | Can models predict *which* of 30 assets will outperform, net of costs? | **No.** One intraday signal is real but 4–100× too small to trade; no daily signal detected. Direction prediction closed. |
-| E03 | Can a learned model forecast volatility better than the standard HAR model? | Yes at next-day horizon (+6.8% typical day), **but almost all of it came from knowing earnings dates.** |
-| E04 | Does the learned model still win once HAR is also told the event calendar? | **No** (+1.2%, not significant). HAR plus four event flags ("HAR-X") is the risk model. |
+| E00–E02 | Predict which of 30 assets outperforms, net of costs? | **No.** One intraday signal is real but 4–100× too small to trade; no daily signal. Closed. |
+| E03 | Learned model vs HAR for volatility? | Ridge +6.8% on a typical day, **almost all from knowing earnings dates.** |
+| E04 | Still better once HAR gets the event calendar? | **No** (+1.2%, n.s.). HAR + four event flags ("HAR-X") is the risk model. |
 
-Learning has not beaten a well-specified simple model on these 30 assets. What clearly helps is *information about
-upcoming events*. HAR-X knows scheduled events (earnings, CPI/jobs, Fed, early closes); its blind spot is
-**unscheduled** ones (guidance changes, regulatory decisions, deals, legal rulings, product or safety news). That is the
-gap the Claude lookup is meant to fill, and it can only be tested going forward, because Claude's training covers
-2023–2026 and a lookup for a past date would leak hindsight.
+Learning has not beaten a well-specified simple model here; information about upcoming events has. HAR-X covers
+scheduled events. The open question is unscheduled ones, which can only be tested forward (the model's knowledge
+cutoff is June 2026, and any lookup for a past date would see later information).
 
-**If this is not the direction you want,** the alternatives are a write-up and stop, or buying broader data (more
-assets, which is the main lever on statistical power).
+**Important caveat inherited from E03/E04:** their earnings flags came from SEC 8-K filing times, which are filed *after*
+the decision (100% of the 210 dev events were filed after the prior close). E03/E04 therefore assumed a published
+calendar that matches the filings exactly: realistic for large caps, which pre-announce dates, but a hindsight proxy.
+F01 Phase 1 must use a genuinely pre-announced calendar (§2).
 
 ## 2. Design
 
 ### Phases
-- **Phase 0 — HAR-X alone on unseen data (no Claude).** Sessions from 2026-11-16 (first session after the holdout) to the
-  freeze date. These bars have never been loaded, so HAR-X with **coefficients frozen from the development fit**
-  (E04, all dev data) is a genuine out-of-sample check. HAR inputs need 22 prior sessions: either use the holdout bars as
-  history only (allowed only if the H01 check is run first, or the owner explicitly accepts it) or start scoring 22
-  sessions after 2026-11-16.
-- **Phase 1 — live.** From the freeze date: each session, HAR-X forecast and Claude lookup are made and stored **before
-  09:15 ET**, then scored after the close.
+- **Phase 0 — HAR-X alone on unseen bars (no Claude).** Sessions from 2026-11-16. Frozen coefficients fitted once on all
+  development data (`F01_harx_coefficients.json`; the same code reproduces E04's fold forecasts exactly). Uses the
+  **hindsight** 8-K calendar, so it is labelled as an upper bound on calendar quality. History for the first 22 sessions:
+  see §6 ordering.
+- **Phase 1 — live.** All forecasts, calendar snapshots and lookups are stored before 09:15 ET and committed before
+  09:30 ET; scored after the close.
 
-### Models compared (both live, same rows)
-- `harx`: frozen pooled HAR-X; inputs as of the previous close. Event calendar for the coming session: earnings
-  (`build_earnings_table.py` rule, refreshed weekly from SEC; XOM under **both** CIKs 34088 and 2115436), CPI/NFP, FOMC,
-  early closes.
-- `harx_c`: identical, plus one fixed adjustment per Claude flag (no fitting on forward data):
-  - `calendar_miss` (a scheduled results release the calendar lacks): multiply the variance forecast by
-    exp(1.23), the dev earnings coefficient;
-  - `material_unscheduled` (a specific, sourced event expected to affect that session): multiply by exp(0.48), the dev
-    FOMC coefficient.
-  The multipliers are fixed before freezing (owner may change them then, not after).
+### Earnings calendar for live use **[OWNER: source]**
+Each earnings date enters only through a **snapshot taken before the decision**, stored with its retrieval time and
+source URL. Candidate sources: (a) company investor-relations date announcements, compiled by script or by hand weekly
+for the 15 stocks (free); (b) a commercial earnings-calendar feed (licence and cost to be checked). The 8-K filing is used
+only afterwards, to verify the snapshot. The 8-K selection rule of `build_earnings_table.py` is not causal (it uses a
+company's filings across the whole sample) and is never used live.
+
+### Models (all live, identical rows)
+- `harx`: frozen HAR-X, inputs as of the previous close, calendar snapshot as of the previous close.
+- `harx_pre` (**mechanical pre-open baseline**): `harx` plus the `material_unscheduled` multiplier for any ticker with an
+  SEC 8-K (items 1.01, 2.02 not already in the calendar, 7.01, 8.01) accepted between the prior close and 09:00 ET.
+  Same information window as the lookup, no LLM. This separates "Claude" from "fresher information".
+- `harx_c`: `harx` plus one fixed multiplier per valid Claude flag:
+  - `calendar_miss` (a scheduled results release missing from the snapshot): × exp(1.23), the dev earnings coefficient;
+  - `material_unscheduled` (a specific, sourced event expected to affect the session): × exp(0.48), the dev FOMC
+    coefficient.
+  Flags are dropped where `harx` already carries the same event (earnings already in the snapshot; CPI/NFP/FOMC for
+  any ticker), so no event is counted twice. Multipliers are frozen before H01 and before any Phase 0 bar is loaded.
 
 ## 3. The Claude event lookup
 
-**When.** One request per session, sent between 07:30 and 09:00 ET on the session day; hard deadline 09:15 ET. A response
-received after the deadline, or failing validation, counts as "no flags" (the forecast falls back to `harx`). This is
-strictly before the 09:30 open, so nothing that happens during the session can enter. Note: the lookup can see overnight
-and pre-market news that `harx` (decision at the previous close) does not; that extra information is the point being
-tested.
+- **When:** one request per session, sent 08:30–09:00 ET (scheduler in America/New_York; this machine is on CST). Hard
+  deadline 09:15 ET; late, invalid or refused responses count as "no flags".
+- **What is asked:** fixed system prompt; user message with the date, the 30 tickers and the events already known:
+  *"For each ticker, is there a specific event, published before now, expected to affect trading during today's regular
+  session (09:30–16:00 ET)? Report only events with a source URL and publication time. Do not predict price direction."*
+  Output in a fixed JSON schema `{ticker, category, description, source_url, published_at, confidence}`; anything not
+  matching the schema, without a URL, or with `published_at` after the request is discarded.
+- **Model and tools (pinned):** `claude-opus-5-5` **[OWNER: model]**, adaptive thinking, effort `medium`, web search tool
+  `web_search_20260318`, `max_uses` 10, `allowed_domains` fixed at freeze **[OWNER]**. Server-side refusal fallback on.
+  A change of model or tool version ends the test (a restart is a new trial). Claude API, billed separately from a Claude
+  subscription.
+- **Reproducibility:** the same request can return different flags; results describe the system as run. Optional
+  duplicate request on 10% of sessions to measure flag stability **[OWNER: +10% cost]**.
 
-**What is asked.** System prompt fixed at freeze. User message: the date, the 30 tickers, the calendar events already
-known (so they are not re-reported), and the question: *"For each ticker, is there a specific event, published before
-now, that is expected to affect trading during today's regular session (09:30–16:00 ET)? Report only events with a
-source URL and publication time. Do not predict price direction."* Answer format fixed by a JSON schema:
-`{ticker, category: calendar_miss | material_unscheduled, description, source_url, published_at, confidence}`.
-Anything not matching the schema, without a URL, or with `published_at` after the request time is discarded.
+**Cost (prices verified 2026-12-20; token counts are estimates, to be replaced by `count_tokens` measurements on the real
+prompt before freezing).** Search fee $10 per 1,000 searches; search results billed as input tokens.
 
-**Model and settings.** `claude-opus-5-5` (the default; Sonnet 5.5 or Haiku 5.5 are cheaper options the owner can choose,
-costs below), adaptive thinking, effort `medium`. Server web search tool with `max_uses` 10 and an `allowed_domains`
-list fixed at freeze (e.g. sec.gov, company press-release wires, major news wires, fda.gov, federalreserve.gov, bls.gov).
-Server-side refusal fallback enabled; a refusal counts as "no flags". Run from a script on this machine, Claude API
-(billed separately from a Claude subscription).
-
-**Tokens and cost (estimates; verify current prices before approval).** Web-search results are billed as input tokens.
-
-| Per session | Input tokens | Output tokens (incl. thinking) | Searches |
-|---|---|---|---|
-| Typical | ~50,000 | ~4,000 | ~10 |
-| Worst case (cap) | ~100,000 | ~8,000 | 10 |
-
-| Model | Price ($/M in / out) | Typical per session | Per month (21 sessions) | Worst-case month |
+| Model | $/M in / out | Typical session (50k in, 4k out, 10 searches) | Month (21 sessions) | Worst-case month (100k in, 8k out) |
 |---|---|---|---|---|
-| Opus 5.5 | 4 / 20 | ≈ $0.38 | **≈ $8** | ≈ $16 |
-| Sonnet 5.5 | 2 / 10 | ≈ $0.24 | ≈ $5 | ≈ $9 |
-| Haiku 5.5 | 0.10 / 0.50 | ≈ $0.11 | ≈ $2.5 | ≈ $3 |
+| Opus 5.5 | 4 / 20 | $0.38 | **≈ $8** | ≈ $14 |
+| Sonnet 5.5 | 2 / 10 | $0.24 | ≈ $5 | ≈ $8 |
+| Haiku 5.5 | 0.10 / 0.50 | $0.11 | ≈ $2.4 | ≈ $2.4 |
 
-Search fees assumed at $10 per 1,000 searches ($0.10 per session), **to be verified** on Anthropic's pricing page.
-A hard monthly spend cap is set in the API console before the first call.
+**Audit trail:** append-only `forward/lookups/YYYY-MM.jsonl` (request body and SHA-256, model and tool versions, send and
+receive times, `response.id`, request id, full raw response incl. search URLs, parsed flags, validation result); calendar
+snapshots in `forward/calendar/`; forecasts of all three models in `forward/forecasts/YYYY-MM-DD.json`. Committed before
+09:30 ET daily. Local git timestamps can be forged, so **proof of timing needs a push to a remote before 09:30 ET or a
+trusted timestamp [OWNER: needs an account]**.
 
-**Audit trail.** Append-only `forward/lookups/YYYY-MM.jsonl`, one record per request: request body (and its SHA-256),
-model id, local send and receive times (NTP-synced clock), `response.id` and request id, the full raw response including
-search result URLs and page ages, the parsed flags, and the validation outcome. The HAR-X and `harx_c` forecasts are
-written to `forward/forecasts/YYYY-MM-DD.json` in the same pre-open window. Both files are committed to git before 09:30 ET
-each day, and the commit hash is recorded with the next day's run, so any later edit is detectable. Nothing is ever
-rewritten; corrections are new records.
+## 4. Scoring, power, checks, stopping
 
-## 4. Scoring, decision rule, power, checks, stopping
+**Primary test: `harx_c` vs `harx_pre`, per category.** Statistic per category: total QLIKE reduction
+`L(harx_pre) − L(harx_c)` over the resampled sessions divided by the number of Claude flags in them (a ratio, because flags
+cluster by session), session block bootstrap (mean block 5, 2,000 resamples). Rows where both models are identical
+contribute zero. Holm over the two categories. **Success:** at least one category's CI excludes 0 in favour of
+`harx_c`.
 
-**Primary test (Claude adds value).** On rows where Claude raised a valid flag, the per-flag QLIKE reduction
-`L(harx) − L(harx_c)`. Unflagged rows have identical forecasts and contribute zero. Mean reduction with a session
-block bootstrap CI (mean block 5, 2,000 resamples). **Success:** CI excludes 0 in favour of `harx_c`, **and** overall
-mean QLIKE over all rows is not worse than `harx` (upper CI end of the relative change < +1%).
+**Secondary:** `harx_c` vs `harx`; `harx_pre` vs `harx`; Phase 0 HAR-X vs plain HAR and vs dev-period level; 50/90%
+coverage (overall, event days); risk-targeting RMSE; per category: flag count, hit rate (realised RV above `harx`
+forecast), false-positive cost, share with a verifiable source; median per-session relative QLIKE (consistent with
+E03/E04) and trimmed means, because mean QLIKE is heavy-tailed.
 
-**Secondary.** HAR-X out-of-sample: QLIKE vs plain HAR and vs the dev-period level; 50/90% interval coverage overall and
-on event days; risk-targeting RMSE. Flags: count per month, share with a verifiable source, share by category,
-precision (share of flagged rows whose realised RV is above the HAR-X forecast).
+**Power (recorded in `F01_power_inputs.json`).** The fixed multipliers cap the gain per flag. With realised noise from dev
+data:
 
-**Power / minimum length.** Effect sizes from E04's dev earnings rows: mean loss reduction 1.17, SD 1.03 per event.
-Assuming the same spread, a flag worth 50% of an earnings flag needs ≈ 25 flags (80% power, α = 0.05); a flag worth 25%
-needs ≈ 98. Flag frequency is unknown; at 10 / 20 / 40 flags per month that is 2.5–10 / 1.2–5 / 0.6–2.5 months.
-**Minimum: 100 valid flags and at least 60 sessions; maximum 12 months.**
+| Category | Gain if hit | Cost if miss | Break-even hit rate | Flags for 80% power at hit rate 50% / 60% / 80% |
+|---|---|---|---|---|
+| `calendar_miss` (× 3.42) | +1.31 | −0.49 | 27% | 118 / 63 / 27 |
+| `material_unscheduled` (× 1.62) | +0.17 | −0.08 | 33% | 687 / 295 / 109 |
 
-**Validity checks (run invalid unless all pass).**
-1. Timing: every scored lookup was received before 09:15 ET and committed before 09:30 ET.
-2. No leakage: every `published_at` and every search result's page age is before the request time (spot-checked on 20
-   random flags by hand each month).
-3. Pipeline: Phase 0 HAR-X reproduces E04's `harx` forecasts exactly on a dev-period replay.
-4. Placebo: each month, the same adjustment applied to 20 randomly chosen unflagged rows must *not* reduce QLIKE (CI
-   includes or is above 0).
+Hit rate and flag frequency are unknown. `material_unscheduled` probably needs hundreds of flags; with a live calendar,
+`calendar_miss` flags should be rare. **[OWNER: run a confirmatory test of up to 12 months, or start with a 3-month
+pilot that only measures flag frequency and hit rate (descriptive, no claims) and sets the confirmatory length from it.]**
 
-**Stopping.** One interim look at 50 flags, for harm only: stop if the flagged-row loss is worse with one-sided
-p < 0.01. Otherwise stop at the minimum length when it is reached, or at 12 months. Also stop on: cumulative API spend
-above the approved cap, data-feed outage over 5 sessions, or a change to the Claude model or tool versions that the
-plan pinned (logged; restart counts as a new trial).
+**Validity checks (run invalid unless all pass):**
+1. **Timing (the main control):** every scored lookup received before 09:15 ET and pushed/timestamped before 09:30 ET.
+2. **Source dates:** every flag's `published_at` precedes the request (largely automatic live; page ages are unreliable).
+3. **Pipeline:** the frozen coefficients reproduce E04's fold forecasts (already true) and Phase 1 forecasts match an
+   independent recomputation from stored inputs.
+4. **Timing placebos:** each flag moved to the previous and next session, and a wrong-ticker placebo (same session, same
+   sector), must not reduce loss (CI includes 0 or favours `harx`).
 
-**Decision.**
-| Outcome | Next |
-|---|---|
-| Success | Keep `harx_c` as the live risk model; optional second phase tuning the multipliers on forward data under a new plan |
-| No significant gain, no harm | Keep `harx`; Claude lookup not worth its cost for volatility; write up |
-| Harm | Drop the lookup; write up |
+**Stopping:** one interim look at 50 flags, for harm only (stop if flagged-row loss is worse at one-sided p < 0.01);
+otherwise stop at the pre-set length. Also stop on spend above the cap, a data outage over 5 sessions, or a model/tool
+version change.
+
+**Decision:** success → `harx_c` is the live risk model; no gain → keep `harx` (or `harx_pre` if it beats `harx`), drop
+the lookup, write up; harm → drop the lookup.
 
 ## 5. Market data after 2026-11-13
 
-HAR-X needs **1-minute bars**: its inputs and target are 5-minute realised volatility. Daily bars (`ohlcv-1d`) cannot
-compute it, so they are not an option for this test.
+HAR-X needs **1-minute bars** (5-minute realised volatility); daily bars cannot compute it.
 
-| Source | What | Cost | Notes |
-|---|---|---|---|
-| **Databento EQUS.MINI `ohlcv-1m`** (current feed) | Same feed, same 30 symbols, history after 2026-11-13 plus a daily pull | **Exact quote needed** (see below). Volume is small: the existing file is ≈ 12,700 bars per session, ≈ 0.7 MB/session as binary, ≈ 15 MB/month, ≈ 0.2 GB/year | Recommended: identical feed, so the frozen model needs no recalibration |
-| Databento `ohlcv-1d` | Daily bars | Not usable | Cannot compute realised volatility |
-| Free IEX-only 1-minute feeds (e.g. a broker's free market-data tier) | 1-minute bars from one exchange | $0 | **Licence must be checked** for this use. A single-venue feed gives noisier, systematically different RV, so the frozen model would need recalibration; not recommended |
-| Yahoo Finance and similar | Scraped bars | — | Excluded: terms of service do not permit this use |
+| Source | Cost | Notes |
+|---|---|---|
+| **Databento EQUS.MINI `ohlcv-1m`** (current feed) | Usage-based, per GB of uncompressed binary, no monthly fee; EQUS.MINI rate only in Databento's catalog → **exact quote via script**. Volume ≈ 0.7 MB/session, ≈ 15 MB/month | Recommended: identical feed, no recalibration |
+| Databento `ohlcv-1d` | — | Unusable (no realised volatility) |
+| Free IEX-only 1-minute feeds (e.g. Alpaca free plan) | $0 | Licence **not checked**; IEX-only, latest 15 minutes excluded from history; noisier, different RV → recalibration needed. Not recommended. Full-SIP plan $99/month |
+| Yahoo Finance and similar | — | Excluded: terms appear to prohibit automated access outside its APIs (not independently confirmed); provenance unsuitable |
 
-**Getting an exact Databento quote yourself (free, no data downloaded).** Databento's metadata endpoints price a query
-before you buy it. With your API key in the environment, run in the Claude Code prompt (the `!` runs it outside the
-sandbox; do not paste the key here):
+Exact quote (free, nothing downloaded; run yourself, key never pasted into chat):
+`! DATABENTO_API_KEY=... .venv/bin/python scripts/forward/databento_cost_quote.py`. The endpoint's URL and auth form are
+unconfirmed until it runs once. **Remaining credit:** databento.com/portal/billing; credits apply automatically, are
+shared across a team, and expire 6 months after issue.
 
-```
-! DATABENTO_API_KEY=... .venv/bin/python scripts/forward/databento_cost_quote.py
-```
+## 6. Order of steps (holdout protection)
 
-It asks for the cost and billable size of (a) 2026-11-16 → today and (b) one typical month, for the 30 symbols. **Your
-remaining credit** is shown when you sign in to the Databento portal, on its billing/usage page (I could not load
-Databento's site to confirm the exact menu; their pricing page is JavaScript-only).
+1. Freeze F01 (multipliers, domains, lengths, calendar source) **before** H01 and before any bar after 2026-11-16 is loaded.
+2. H01, if approved, runs next, with its own frozen plan.
+3. Phase 0 history: using holdout bars as HAR inputs is allowed **only after H01 has run**, or if the owner gives up H01.
+   Otherwise Phase 0 scoring starts 22 sessions after 2026-11-16.
 
-## 6. Approvals needed (nothing is done until each is ticked)
+## 7. Approvals needed
 
-- [ ] **Direction**: forward test of HAR-X with the Claude lookup, as above (vs write-up/stop, or broader data).
-- [ ] **H01 holdout check**: run it or not (separate proposal; decides whether holdout bars may serve as history).
-- [ ] **Databento**: buy EQUS.MINI `ohlcv-1m` from 2026-11-16 onward plus daily pulls. Cost: the exact quote from the
-      script (expected to be small at ≈ 15 MB/month).
-- [ ] **Claude API**: a Console account or key (`ant auth login`), billed separately from your subscription; model choice
-      (Opus 5.5 ≈ $8/month, Sonnet 5.5 ≈ $5, Haiku 5.5 ≈ $2.5); a monthly spend cap (suggest $25).
-- [ ] **Fixed choices before freezing**: flag multipliers, allowed search domains, minimum length (100 flags, 60
-      sessions), maximum 12 months.
-- [ ] **Daily operation**: a scheduled pre-open job on this machine (07:30–09:15 ET) and a post-close data pull; the
-      machine must be on, or a cloud schedule approved separately.
+See the decision list given to the owner with this revision (direction; H01; Databento purchase; calendar source;
+Claude API account, model and spend cap; pilot vs confirmatory length; remote/timestamp for audit; optional duplicate
+requests; daily jobs on this machine).
+
+## 8. Review log (rev. 2)
+Quant review: B1 live calendar not causal → §2 snapshot calendar, Phase 0 labelled hindsight; B2 Claude vs fresher
+information → `harx_pre` baseline, primary vs `harx_pre`; B3 power capped by multipliers → per-category power table and
+pilot option; S1 redundant success condition → replaced, ratio statistic defined; S2 placebo could not fail → timing and
+wrong-ticker placebos; S3 coefficients → all-dev fit recorded, reproduction check; S5/S6 → holdout calendar and power
+inputs scripted and committed; S7 → §6; S8, S9 → owner items, tool version pinned, NY-time scheduling; M1 cost table
+corrected; M2 double counting rule; M3/M4/M5 wording and robust secondaries. Literature check: prices and search fee
+confirmed; Databento billing basis and balance location added; Yahoo/Alpaca wording softened; references below.
+
+## References (checked 2026-12-20)
+Corsi (2009) *J. Financial Econometrics* 7(2), 174–196 · Patton (2011) "Volatility forecast comparison using imperfect
+volatility proxies", *J. Econometrics* 160(1), 246–256 · Liu, Patton & Sheppard (2015), *J. Econometrics* 187(1), 293–311 ·
+Duan (1983) *JASA* 78, smearing (not verified by the check) · earnings-announcement volatility: no external reference
+verified; the plan relies on the project's own estimate · Anthropic pricing: platform.claude.com · Databento:
+databento.com/docs.

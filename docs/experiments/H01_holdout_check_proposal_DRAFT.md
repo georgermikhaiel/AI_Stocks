@@ -1,47 +1,48 @@
-# H01 — One-shot holdout check: does HAR-X beat HAR on earnings days? (PROPOSAL, DRAFT)
+# H01 — One-shot holdout check: does HAR-X beat HAR on earnings days? (PROPOSAL, DRAFT, rev. 2)
 
-Status: **PROPOSAL.** The holdout (2026-07-10 … 2026-11-13, 90 sessions, `data/holdout_locked/`) has **not** been loaded.
-Only SEC filing dates (calendar, no prices) were read to count events. The owner decides whether to run this.
+Status: **PROPOSAL.** Holdout prices (2026-07-10 … 2026-11-13, `data/holdout_locked/`) have **not** been loaded. Only
+SEC filing dates were read (`scripts/forward/build_holdout_calendar.py` → `data/events/earnings_holdout_calendar.csv`).
+The owner decides whether to run this. Revised after the quant review (clustering, coefficients, reproducibility).
 
 ## Why
-E04's finding, that HAR's blind spot is scheduled events and a dummy fixes it, was found and confirmed on the same
-development data. The holdout is the project's only untouched data. A single, narrow, pre-registered test there gives
-an **independent** confirmation of the mechanism the risk model relies on.
+E04's finding (HAR's blind spot is scheduled events; a dummy fixes it) was found and confirmed on the same development
+data. The holdout is the only untouched data; one narrow, pre-registered test there is an **independent** confirmation.
 
-## What it would cost
-- **The holdout is spent.** After this one run it becomes ordinary history (it could then serve as HAR input history for
-  the forward test, F01 Phase 0).
-- **The likely answer is already known:** on development data HAR-X beat HAR on 88% of earnings events. The value is
-  independence, not surprise.
-- No money; about an hour of work (the code exists: `run_e03.py`, `run_e04.py`).
+## Cost
+- **The holdout is spent**; afterwards it becomes ordinary history (e.g. HAR inputs for F01 Phase 0).
+- The likely answer is already suggested by dev data (HAR-X better on 88% of dev earnings events); the value is
+  independence.
+- No money; code exists.
+- Must run **after** F01 is frozen, so its result cannot steer F01's multipliers.
 
-## Test (frozen before loading)
-- Models fitted once on **all development data** (no refit): `har` (per asset) and `harx` (pooled, four event dummies),
-  exactly as in E04. Coefficients written down before the holdout is loaded.
-- Rows: holdout sessions on which a stock has its own scheduled earnings release (calendar rule of
-  `build_earnings_table.py`; XOM under CIK 2115436 for this window). **27 events** (14 stocks × 2, Costco, NVDA and WMT × 1,
-  XOM × 2; 15+ distinct sessions).
-- **Primary:** mean per-event QLIKE reduction `L(har) − L(harx)`, bootstrap over events (2,000 resamples), two-sided
-  α = 0.05. Success: CI excludes 0 in favour of `harx`.
-- **Secondary:** sign test (share of events where `harx` is better); all 90 sessions, median per-session relative QLIKE
-  `harx` vs `har` (low power, reported only); 50/90% coverage of `harx` on event and non-event days.
-- **Validity:** the frozen coefficients reproduce E04's last-fold forecasts on a dev replay; the holdout panel passes the
-  same integrity checks as the dev panel (hash, symbol set, session count 90).
+## Test (to be frozen before loading)
+- **Models, fitted once on all development data, not refit:** per-asset `har` and pooled `harx`, coefficients recorded
+  in `docs/experiments/F01_harx_coefficients.json` (the same code reproduces E04's walk-forward forecasts exactly).
+  HAR inputs for the first holdout sessions use the last 22 development sessions.
+- **Events:** 27 scheduled earnings releases on 15 distinct sessions, all 15 stocks (XOM under CIK 2115436), built by the
+  E03/E04 calendar rule (a hindsight calendar, same basis as E04).
+- **Primary:** per-session mean QLIKE reduction `L(har) − L(harx)` over that session's earnings rows; one-sample t-test
+  over the 15 sessions, two-sided α = 0.05 (cluster-robust: events on the same session are not treated as independent).
+  Success: mean > 0 and p < 0.05.
+- **Secondary:** session block bootstrap CI of the same mean; share of sessions where `harx` is better; all 90 sessions,
+  median per-session relative QLIKE `harx` vs `har` (low power, reported only); `harx` 50/90% coverage on event and
+  non-event days.
+- **Validity:** coefficients file reproduces E04 (already checked); the holdout panel passes the dev panel's integrity
+  checks (hash, symbols, 90 sessions); calendar file unchanged since commit.
 
-## Power (from calendar counts and dev effect sizes only)
-On dev earnings rows: mean loss reduction 1.17, SD 1.03, `harx` better on 88% of events.
+## Power (dev effect sizes and holdout calendar only; `F01_power_inputs.json`)
+Dev earnings sessions (85): mean reduction 1.27, SD 1.01 per session.
 
-| True effect vs dev | Power, mean test (n = 27) |
+| True effect vs dev | Power (t-test, 15 sessions) |
 |---|---|
-| Same as dev | ≈ 1.00 |
-| Half | ≈ 0.84 |
-| Quarter | ≈ 0.31 |
+| Same | 0.99 |
+| Half | 0.62 |
+| Quarter | 0.21 |
 
-Sign test at dev effect (critical 20 of 27): ≈ 0.99. The test is well powered unless the earnings effect has shrunk to a
-quarter of its dev size.
+Well powered unless the earnings effect has shrunk to about half its dev size or less.
 
 ## Decision
 | Outcome | Meaning |
 |---|---|
-| Success | Independent confirmation: HAR-X's event term is real out of sample. Proceed with F01 using holdout bars as history |
-| Fail | The dev finding does not transfer; the risk model choice is reopened before any forward test |
+| Success | Independent confirmation that HAR-X's event term holds out of sample; F01 may use holdout bars as history |
+| Fail | The dev finding does not transfer; the risk-model choice is reopened before any forward test |
