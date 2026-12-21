@@ -137,8 +137,13 @@ then be stated here. If it exceeds 3%, the criterion or the design will be revis
 
 The mean-QLIKE design was revised because per-session differences are extremely heavy-tailed (kurtosis 244 / 96; top 2%
 of sessions carry 91% / 78% of the variance). The median primary cuts the detectable effect by about 2–3×, but it
-**still exceeds the 3% materiality bar**: gains between 3% and roughly 9–13% may go undetected. Decision on this gap
-pending (owner).
+**still exceeds the 3% materiality bar**: gains between 3% and roughly 9–13% may go undetected.
+
+**Decision (owner, accepted before freezing):** the design is kept. E03 is powered to detect a median per-session
+improvement of about 9% (H = 1) and 13% (H = 5). The 3% bar remains the threshold for calling a *detected* gain
+material. A null result is reported as "no large gain detected (below ≈ 9% / 13% not ruled out)", never as "learning
+does not help". The only lever that would close the gap is more independent data (more assets or history), which is
+out of scope for E03.
 
 ## Prerequisites — status
 | # | Item | Status |
@@ -147,7 +152,7 @@ pending (owner).
 | 2 | Earnings dates for the 15 single stocks from SEC 8-K item 2.02 filing times (data.sec.gov), development window only, holdout-guarded as for dividends | Approved by the owner; waiting for data.sec.gov on the sandbox allowlist. Without them, earnings-day jumps are a known blind spot |
 | 3 | E03 runner with smoke mode that permutes the **targets and the realised variances used in every secondary metric** | Done (`src/aistocks/e03.py`, `scripts/run_e03.py`). Real-data smoke run: all applicable controls pass. Note: in smoke mode the 4 primary tests all favour the learned models (≈ 2% QLIKE) because per-asset HAR pays estimation noise that pooled models avoid (`har_pooled` shows the same gain); smoke therefore checks the controls, not the primary tests' false-positive rate |
 | 4 | Controls that can fail, tested on synthetic data | Done (`tests/test_e03.py`): each control is shown to fail when its failure condition is planted. Planted-signal noise revised (see control 2) |
-| 5 | Power estimate from the baseline-difference null | Run; see Power. Primary revised to the median per-session relative improvement; its MDE (8.6% / 12.6%) still exceeds 3%. **Decision pending (owner)** |
+| 5 | Power estimate from the baseline-difference null | Done; see Power. Gap above 3% accepted by the owner; nulls are reported with the detectable size |
 
 ## Known limitations, accepted in advance
 - One regime (2023–2026), with two volatility shocks (Aug 2024, Apr 2025). Rare high-volatility episodes dominate the losses.
