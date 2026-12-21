@@ -12,3 +12,6 @@ html/
 *.egg-info/
 .hypothesis/
 .pytest_cache/
+
+# F01 daily-job outputs: kept local, never pushed with the code repo
+/forward/

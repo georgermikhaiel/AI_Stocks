@@ -4,6 +4,7 @@
   "last_session": "2026-07-09",
   "H1": {
     "json_numbers_reproduce_fit": true,
+    "harx_resid_sd_log": 0.4605613094660849,
     "harx": {
       "intercept": -0.7060459092519445,
       "har0": 0.4476242938773436,
@@ -328,6 +329,7 @@
   },
   "H5": {
     "json_numbers_reproduce_fit": true,
+    "harx_resid_sd_log": 0.41526245823584246,
     "harx": {
       "intercept": -1.1134949835415155,
       "har0": 0.32618251625135686,

@@ -54,7 +54,9 @@ def main():
         F_json = np.exp(lin) * coef["smear"]
         ok_f = np.isfinite(F_fit)
         json_ok = bool(np.array_equal(ok_f, np.isfinite(F_json)) and np.allclose(F_fit[ok_f], F_json[ok_f], rtol=1e-10))
-        out[f"H{H}"] = {"json_numbers_reproduce_fit": json_ok, "harx": coef, "harx_event_order": list(EVENTS), "har_per_asset": har,
+        okr = ok_f & np.isfinite(y)
+        resid_sd = float(np.std(y[okr] - lin[okr], ddof=len(coef) - 1))  # log-scale residual SD (coverage bands)
+        out[f"H{H}"] = {"json_numbers_reproduce_fit": json_ok, "harx_resid_sd_log": resid_sd, "harx": coef, "harx_event_order": list(EVENTS), "har_per_asset": har,
                         "n_fit_rows": int((ok & np.isfinite(E).all(axis=1)).sum()),
                         "reproduces_e04_fold_forecasts": same}
         print(f"H={H}: harx {({k: round(val, 3) for k, val in coef.items()})}; reproduces E04: {same}; JSON reproduces fit: {json_ok}")

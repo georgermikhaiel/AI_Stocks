@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- F01 preopen job. Attempts at 06:30-07:30 local = 07:30-08:30 ET on US Central time (08:30-09:30 ET if the Mac is on Mountain time; a run after 09:15 ET refuses).
+     Times below are this Mac's local clock. The script checks the New York (ET) window and the exchange calendar
+     itself, so a run outside the window, on a holiday, or after the work is done exits without forecasting. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.aistocks.f01.preopen</string>
+  <key>WorkingDirectory</key><string>/path/to/AI_Stocks_Data_Claude</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/path/to/AI_Stocks_Data_Claude/.venv/bin/python</string>
+    <string>/path/to/AI_Stocks_Data_Claude/scripts/forward/preopen_job.py</string>
+  </array>
+  <key>EnvironmentVariables</key><dict><key>PYTHONPATH</key><string>/path/to/AI_Stocks_Data_Claude/src</string></dict>
+  <key>StartCalendarInterval</key>
+  <array>
+      <dict><key>Weekday</key><integer>1</integer><key>Hour</key><integer>6</integer><key>Minute</key><integer>30</integer></dict>
+      <dict><key>Weekday</key><integer>1</integer><key>Hour</key><integer>6</integer><key>Minute</key><integer>50</integer></dict>
+      <dict><key>Weekday</key><integer>1</integer><key>Hour</key><integer>7</integer><key>Minute</key><integer>10</integer></dict>
+      <dict><key>Weekday</key><integer>1</integer><key>Hour</key><integer>7</integer><key>Minute</key><integer>30</integer></dict>
+      <dict><key>Weekday</key><integer>2</integer><key>Hour</key><integer>6</integer><key>Minute</key><integer>30</integer></dict>
+      <dict><key>Weekday</key><integer>2</integer><key>Hour</key><integer>6</integer><key>Minute</key><integer>50</integer></dict>
+      <dict><key>Weekday</key><integer>2</integer><key>Hour</key><integer>7</integer><key>Minute</key><integer>10</integer></dict>
+      <dict><key>Weekday</key><integer>2</integer><key>Hour</key><integer>7</integer><key>Minute</key><integer>30</integer></dict>
+      <dict><key>Weekday</key><integer>3</integer><key>Hour</key><integer>6</integer><key>Minute</key><integer>30</integer></dict>
+      <dict><key>Weekday</key><integer>3</integer><key>Hour</key><integer>6</integer><key>Minute</key><integer>50</integer></dict>
+      <dict><key>Weekday</key><integer>3</integer><key>Hour</key><integer>7</integer><key>Minute</key><integer>10</integer></dict>
+      <dict><key>Weekday</key><integer>3</integer><key>Hour</key><integer>7</integer><key>Minute</key><integer>30</integer></dict>
+      <dict><key>Weekday</key><integer>4</integer><key>Hour</key><integer>6</integer><key>Minute</key><integer>30</integer></dict>
+      <dict><key>Weekday</key><integer>4</integer><key>Hour</key><integer>6</integer><key>Minute</key><integer>50</integer></dict>
+      <dict><key>Weekday</key><integer>4</integer><key>Hour</key><integer>7</integer><key>Minute</key><integer>10</integer></dict>
+      <dict><key>Weekday</key><integer>4</integer><key>Hour</key><integer>7</integer><key>Minute</key><integer>30</integer></dict>
+      <dict><key>Weekday</key><integer>5</integer><key>Hour</key><integer>6</integer><key>Minute</key><integer>30</integer></dict>
+      <dict><key>Weekday</key><integer>5</integer><key>Hour</key><integer>6</integer><key>Minute</key><integer>50</integer></dict>
+      <dict><key>Weekday</key><integer>5</integer><key>Hour</key><integer>7</integer><key>Minute</key><integer>10</integer></dict>
+      <dict><key>Weekday</key><integer>5</integer><key>Hour</key><integer>7</integer><key>Minute</key><integer>30</integer></dict>
+  </array>
+  <key>StandardOutPath</key><string>/path/to/AI_Stocks_Data_Claude/forward/logs/preopen.log</string>
+  <key>StandardErrorPath</key><string>/path/to/AI_Stocks_Data_Claude/forward/logs/preopen.log</string>
+</dict>
+</plist>
