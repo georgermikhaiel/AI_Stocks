@@ -47,10 +47,17 @@ def main():
         ref = e04[f"F_harx_{H}"]
         both = np.isfinite(ref) | np.isfinite(rep)
         same = bool(np.array_equal(np.isfinite(ref), np.isfinite(rep)) and np.allclose(ref[both], rep[both], rtol=1e-12))
-        out[f"H{H}"] = {"harx": coef, "harx_event_order": list(EVENTS), "har_per_asset": har,
+        # the recorded numbers alone must reproduce fit_harx's all-dev forecasts
+        F_fit = fit_harx(D.har, E, y, allrows, allrows)[0]
+        lin = coef["intercept"] + sum(coef[f"har{i}"] * D.har[:, i] for i in range(3)) \
+            + sum(coef[k] * E[:, j] for j, k in enumerate(EVENTS))
+        F_json = np.exp(lin) * coef["smear"]
+        ok_f = np.isfinite(F_fit)
+        json_ok = bool(np.array_equal(ok_f, np.isfinite(F_json)) and np.allclose(F_fit[ok_f], F_json[ok_f], rtol=1e-10))
+        out[f"H{H}"] = {"json_numbers_reproduce_fit": json_ok, "harx": coef, "harx_event_order": list(EVENTS), "har_per_asset": har,
                         "n_fit_rows": int((ok & np.isfinite(E).all(axis=1)).sum()),
                         "reproduces_e04_fold_forecasts": same}
-        print(f"H={H}: harx {({k: round(val, 3) for k, val in coef.items()})}; reproduces E04: {same}")
+        print(f"H={H}: harx {({k: round(val, 3) for k, val in coef.items()})}; reproduces E04: {same}; JSON reproduces fit: {json_ok}")
     OUT.write_text(json.dumps(out, indent=2))
     print(f"wrote {OUT}")
 

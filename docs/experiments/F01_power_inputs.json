@@ -28,68 +28,78 @@
   },
   "F01_per_category": {
     "calendar_miss": {
-      "multiplier": 3.4212295362896734,
-      "gain_if_hit": 1.3051229719396291,
-      "gain_if_miss": -0.48900237179380474,
-      "break_even_hit_rate": 0.2725575297744968,
+      "multiplier": 3.44807903183736,
+      "gain_if_hit": 1.3254181808262946,
+      "gain_if_miss": -0.4944365590786442,
+      "break_even_hit_rate": 0.27169012352297495,
       "by_hit_rate": {
         "0.4": {
-          "mean_gain_per_flag": 0.2286477656995689,
-          "sd": 1.4781113004279236,
-          "flags_for_80pct_power": 328.01065973803213
+          "mean_gain_per_flag": 0.23350533688333136,
+          "sd": 1.495353173616121,
+          "flags_for_80pct_power": 321.88559264371753,
+          "flags_with_design_effect": 482.8283889655763
         },
         "0.5": {
-          "mean_gain_per_flag": 0.40806030007291216,
-          "sd": 1.5821589711397224,
-          "flags_for_80pct_power": 117.99379080608843
+          "mean_gain_per_flag": 0.4154908108738252,
+          "sd": 1.6006974137356111,
+          "flags_for_80pct_power": 116.4939166611839,
+          "flags_with_design_effect": 174.74087499177585
         },
         "0.6": {
-          "mean_gain_per_flag": 0.5874728344462555,
-          "sd": 1.6605009149297538,
-          "flags_for_80pct_power": 62.70616882182063
+          "mean_gain_per_flag": 0.597476284864319,
+          "sd": 1.679924367746612,
+          "flags_for_80pct_power": 62.050562473087815,
+          "flags_with_design_effect": 93.07584370963173
         },
         "0.8": {
-          "mean_gain_per_flag": 0.9462979031929425,
-          "sd": 1.752770007898995,
-          "flags_for_80pct_power": 26.927852390803665
+          "mean_gain_per_flag": 0.9614472328453069,
+          "sd": 1.7729244052992066,
+          "flags_for_80pct_power": 26.68929709164228,
+          "flags_with_design_effect": 40.03394563746342
         },
         "1.0": {
-          "mean_gain_per_flag": 1.3051229719396291,
-          "sd": 1.7690763840987211,
-          "flags_for_80pct_power": 14.421084087763376
+          "mean_gain_per_flag": 1.3254181808262946,
+          "sd": 1.7886940237262157,
+          "flags_for_80pct_power": 14.29466137358499,
+          "flags_with_design_effect": 21.441992060377487
         }
       }
     },
     "material_unscheduled": {
-      "multiplier": 1.6160744021928934,
-      "gain_if_hit": 0.16505423629373864,
-      "gain_if_miss": -0.08085115176724059,
-      "break_even_hit_rate": 0.32878967152680383,
+      "multiplier": 1.4961729888658029,
+      "gain_if_hit": 0.1166022128590754,
+      "gain_if_miss": -0.05568279759886466,
+      "break_even_hit_rate": 0.32320163809293495,
       "by_hit_rate": {
         "0.4": {
-          "mean_gain_per_flag": 0.017511003457151106,
-          "sd": 0.37697648478630263,
-          "flags_for_80pct_power": 3637.5926215701534
+          "mean_gain_per_flag": 0.013231206584311372,
+          "sd": 0.3080938406675254,
+          "flags_for_80pct_power": 4255.736582225404,
+          "flags_with_design_effect": 6383.604873338107
         },
         "0.5": {
-          "mean_gain_per_flag": 0.042101542263249025,
-          "sd": 0.3939796194003644,
-          "flags_for_80pct_power": 687.3202022282197
+          "mean_gain_per_flag": 0.030459707630105373,
+          "sd": 0.3201410063907597,
+          "flags_for_80pct_power": 867.0392496945307,
+          "flags_with_design_effect": 1300.558874541796
         },
         "0.6": {
-          "mean_gain_per_flag": 0.06669208106934695,
-          "sd": 0.4088021792093654,
-          "flags_for_80pct_power": 294.9072657694295
+          "mean_gain_per_flag": 0.047688208675899374,
+          "sd": 0.3308550600972283,
+          "flags_for_80pct_power": 377.7993016200985,
+          "flags_with_design_effect": 566.6989524301478
         },
         "0.8": {
-          "mean_gain_per_flag": 0.1158731586815428,
-          "sd": 0.43276970386178976,
-          "flags_for_80pct_power": 109.48525033277649
+          "mean_gain_per_flag": 0.0821452107674874,
+          "sd": 0.34876031445727196,
+          "flags_for_80pct_power": 141.4807103255831,
+          "flags_with_design_effect": 212.22106548837462
         },
         "1.0": {
-          "mean_gain_per_flag": 0.16505423629373864,
-          "sd": 0.4501360401531103,
-          "flags_for_80pct_power": 58.37700746746575
+          "mean_gain_per_flag": 0.1166022128590754,
+          "sd": 0.3625298237420619,
+          "flags_for_80pct_power": 75.87199466895633,
+          "flags_with_design_effect": 113.80799200343449
         }
       }
     }

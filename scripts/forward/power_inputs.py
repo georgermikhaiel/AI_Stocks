@@ -5,7 +5,7 @@
 1. Dev earnings rows: per-event and per-session (clustered) QLIKE reduction har -> harx (E03/E04 saved forecasts).
 2. H01 power: one-sample t-test on per-session mean reductions, n = number of distinct holdout earnings sessions, effect
    at 1, 1/2, 1/4 of the dev session-level mean (dev session-level SD).
-3. F01 per-category power with the fixed multipliers: per-flag QLIKE gain of multiplying the harx forecast by m when the
+3. F01 per-category power with the fixed multipliers (exp of the all-dev earnings and FOMC coefficients): per-flag QLIKE gain of multiplying the harx forecast by m when the
    flag is a hit (true variance ratio m) or a miss (ratio 1), with realised noise drawn from dev tv/F_harx on
    non-event rows; flags needed for 80% power (two-sided 5%), by hit rate.
 Writes docs/experiments/F01_power_inputs.json.
@@ -28,7 +28,9 @@ from aistocks.e03 import qlike  # noqa: E402
 from aistocks.e04 import event_inputs  # noqa: E402
 
 OUT = ROOT / "docs/experiments/F01_power_inputs.json"
-MULT = {"calendar_miss": float(np.exp(1.23)), "material_unscheduled": float(np.exp(0.48))}
+_COEF = json.loads((ROOT / "docs/experiments/F01_harx_coefficients.json").read_text())["H1"]["harx"]
+MULT = {"calendar_miss": float(np.exp(_COEF["earnings"])), "material_unscheduled": float(np.exp(_COEF["fomc"]))}
+DESIGN_EFFECT = 1.5  # assumed inflation for flags clustered on the same session (to be replaced by the pilot's value)
 HIT_RATES = (0.4, 0.5, 0.6, 0.8, 1.0)
 Z = 1.959964 + 0.841621
 
@@ -73,8 +75,10 @@ def main():
         for h in HIT_RATES:
             mu = h * hit.mean() + (1 - h) * miss.mean()
             var = h * hit.var() + (1 - h) * miss.var() + h * (1 - h) * (hit.mean() - miss.mean()) ** 2
+            n = (Z * np.sqrt(var) / mu) ** 2 if mu > 0 else None
             rows[str(h)] = {"mean_gain_per_flag": float(mu), "sd": float(np.sqrt(var)),
-                            "flags_for_80pct_power": float((Z * np.sqrt(var) / mu) ** 2) if mu > 0 else None}
+                            "flags_for_80pct_power": float(n) if n else None,
+                            "flags_with_design_effect": float(n * DESIGN_EFFECT) if n else None}
         brk = -miss.mean() / (hit.mean() - miss.mean())
         cats[cat] = {"multiplier": m, "gain_if_hit": float(hit.mean()), "gain_if_miss": float(miss.mean()),
                      "break_even_hit_rate": float(brk), "by_hit_rate": rows}
@@ -83,7 +87,7 @@ def main():
     print(json.dumps({k: out[k] for k in ("dev_earnings_rows", "dev_earnings_sessions", "H01", "dev_noevent_tv_over_F")}, indent=1))
     for cat, c in cats.items():
         print(cat, "hit", round(c["gain_if_hit"], 3), "miss", round(c["gain_if_miss"], 3), "break-even", round(c["break_even_hit_rate"], 2),
-              {h: (round(x["flags_for_80pct_power"]) if x["flags_for_80pct_power"] else None) for h, x in c["by_hit_rate"].items()})
+              {h: (round(x["flags_with_design_effect"]) if x["flags_with_design_effect"] else None) for h, x in c["by_hit_rate"].items()})
 
 
 if __name__ == "__main__":

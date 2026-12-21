@@ -20,11 +20,13 @@ data. The holdout is the only untouched data; one narrow, pre-registered test th
   in `docs/experiments/F01_harx_coefficients.json` (the same code reproduces E04's walk-forward forecasts exactly).
   HAR inputs for the first holdout sessions use the last 22 development sessions.
 - **Events:** 27 scheduled earnings releases on 15 distinct sessions, all 15 stocks (XOM under CIK 2115436), built by the
-  E03/E04 calendar rule (a hindsight calendar, same basis as E04).
+  E03/E04 calendar rule (a hindsight calendar, same basis as E04; the rule's median day-of-quarter is computed from
+  filings from 2026-04 on, not from the development window).
 - **Primary:** per-session mean QLIKE reduction `L(har) − L(harx)` over that session's earnings rows; one-sample t-test
   over the 15 sessions, two-sided α = 0.05 (cluster-robust: events on the same session are not treated as independent).
   Success: mean > 0 and p < 0.05.
-- **Secondary:** session block bootstrap CI of the same mean; share of sessions where `harx` is better; all 90 sessions,
+- **Secondary:** Wilcoxon signed-rank test on the 15 per-session means (robust to heavy tails); session block
+  bootstrap CI of the same mean; share of sessions where `harx` is better; all 90 sessions,
   median per-session relative QLIKE `harx` vs `har` (low power, reported only); `harx` 50/90% coverage on event and
   non-event days.
 - **Validity:** coefficients file reproduces E04 (already checked); the holdout panel passes the dev panel's integrity
@@ -44,5 +46,7 @@ Well powered unless the earnings effect has shrunk to about half its dev size or
 ## Decision
 | Outcome | Meaning |
 |---|---|
-| Success | Independent confirmation that HAR-X's event term holds out of sample; F01 may use holdout bars as history |
-| Fail | The dev finding does not transfer; the risk-model choice is reopened before any forward test |
+| Success | Independent confirmation that HAR-X's event term holds out of sample; F01 proceeds |
+| Fail | The dev finding does not transfer; F01 is paused and the risk-model choice reopened |
+
+Either way, once H01 has run the holdout bars are ordinary history (F01 §6).

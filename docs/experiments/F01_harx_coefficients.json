@@ -3,6 +3,7 @@
   "first_session": "2023-04-03",
   "last_session": "2026-07-09",
   "H1": {
+    "json_numbers_reproduce_fit": true,
     "harx": {
       "intercept": -0.7060459092519445,
       "har0": 0.4476242938773436,
@@ -326,6 +327,7 @@
     "reproduces_e04_fold_forecasts": true
   },
   "H5": {
+    "json_numbers_reproduce_fit": true,
     "harx": {
       "intercept": -1.1134949835415155,
       "har0": 0.32618251625135686,
