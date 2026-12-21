@@ -22,7 +22,7 @@ from aistocks.daily import build_daily
 from aistocks.dataset import load_events
 from aistocks.dividends import dividend_matrix, load_dividends
 from aistocks.e01 import holm
-from aistocks.e03 import (ETFS, EWMA_LAMBDA, HGB_COMMON, HGB_GRID, HGB_STAGES, HORIZONS, RIDGE_ALPHAS, VolData,
+from aistocks.e03 import (ETFS, EWMA_LAMBDA, ewma, HGB_COMMON, HGB_GRID, HGB_STAGES, HORIZONS, RIDGE_ALPHAS, VolData,
                           VolDesign, baseline_forecasts, build_vol_design, coverage, dev_session_range, fit_har,
                           fit_hgb_q, fit_ridge_q, har_cube, load_earnings, month_index, paired_bootstrap,
                           permute_finite, qlike, risk_targeting_rmse, scaling_factor, session_means, shifted_har,
@@ -236,11 +236,17 @@ def evaluate(v, D, Y, F, test_sessions, inext, oo, k_cal, k_tot, *, smoke, horiz
 
 # ----------------------------------------------------------------- power (prerequisite 5)
 
+POWER_PAIRS = {"ewma_vs_rw": None, "ewma094_vs_ewma097": 0.97}
+
+
 def power(v: VolData, D: VolDesign | None = None, n_boot=2000, mean_block=10, seed=0, horizons=HORIZONS, n_tests=4,
-          power_=0.8, alpha=0.05):
-    """SE of the mean per-session QLIKE difference ewma - rw on the evaluation design (same test sessions, rows where
-    both baselines, the HAR inputs and the target are finite), by stationary block bootstrap. Converted into a minimum
-    detectable relative improvement against the ewma loss level (conservative: HAR's loss will be lower)."""
+          power_=0.8, alpha=0.05, second_lambda=None):
+    """SE of the mean per-session QLIKE difference between two unfitted baselines on the evaluation design (same test
+    sessions, rows where both baselines, the HAR inputs and the target are finite), by stationary block bootstrap.
+    Converted into a minimum detectable relative improvement against the ewma loss level.
+
+    second_lambda=None: ewma(0.94) - rw (the draft's original proxy; dominated by the random walk's noise).
+    second_lambda=0.97: ewma(0.94) - ewma(0.97), two highly correlated forecasts, closer to ridge - har."""
     D = build_vol_design(v) if D is None else D
     Y = make_targets(v, horizons)
     z = norm.ppf(1 - alpha / n_tests / 2) + norm.ppf(power_)
@@ -249,6 +255,8 @@ def power(v: VolData, D: VolDesign | None = None, n_boot=2000, mean_block=10, se
     for H in horizons:
         tv = np.exp(Y[H])
         base = baseline_forecasts(v, H)
+        if second_lambda is not None:
+            base["rw"] = ewma(v.rv2, second_lambda).ravel()  # the second forecast of the pair
         tests = np.concatenate([f.test for f in folds_for(D.S, H)])
         rows = np.isin(D.s, tests) & np.isfinite(tv) & np.isfinite(D.har).all(axis=1)
         rows &= np.isfinite(base["rw"]) & np.isfinite(base["ewma"])
@@ -260,7 +268,8 @@ def power(v: VolData, D: VolDesign | None = None, n_boot=2000, mean_block=10, se
         se = float(boots.std(ddof=1))
         se_iid = float(d.std(ddof=1) / np.sqrt(len(d)))
         mde_abs = z * se
-        out.append({"horizon": H, "n_sessions": int(ok.sum()), "n_rows": int(rows.sum()),
+        out.append({"horizon": H, "pair": "ewma094-rw" if second_lambda is None else f"ewma094-ewma{second_lambda:g}",
+                    "mean_diff": float(d.mean()), "n_sessions": int(ok.sum()), "n_rows": int(rows.sum()),
                     "se_block": se, "se_iid": se_iid, "z_holm4_80pct": float(z), "mde_abs": mde_abs,
                     "qlike_ewma": float(le[ok].mean()), "mde_rel_vs_ewma": mde_abs / float(le[ok].mean())})
     return out
@@ -294,11 +303,12 @@ def main():
     log(f"RV² {v.shape}, finite {np.isfinite(v.rv2).mean():.3f}; design {D.X.shape}; earnings "
         f"{'present' if v.earnings_next is not None else 'ABSENT'}")
     if args.power:
-        res = power(v, D)
+        res = {name: power(v, D, second_lambda=lam) for name, lam in POWER_PAIRS.items()}
         path = config.ROOT / "docs/experiments/E03_power.json"
         path.write_text(json.dumps(res, indent=2))
-        for r in res:
-            log(r)
+        for name, rs in res.items():
+            for r in rs:
+                log(r)
         return
     out, F, Y = run(v, D, smoke=args.smoke)
     out["config"] = {"initial": INITIAL, "step": STEP, "val_frac": VAL_FRAC, "ewma_lambda": EWMA_LAMBDA,
