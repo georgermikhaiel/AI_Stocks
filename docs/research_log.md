@@ -177,3 +177,12 @@
   - A realistic power estimate needs a null that keeps each session's cross-section intact, e.g. permuting whole sessions'
     label vectors in time, or a block bootstrap of per-session ICs from a placebo score.
 - The reversal rules' real economics match the disclosed smoke exposure; they are reported as exploratory.
+
+## 2026-12-20 — E03 frozen and run (dev only): ridge beats HAR at H = 1, driven by earnings days
+- Pre-registration frozen at `e191b83` (owner approval); real run at that commit, no deviations. Holdout untouched.
+- **Validity:** all five controls pass (positive, planted +62.6%, both canaries, shift).
+- **Primary:** ridge vs har at H = 1: median per-session QLIKE improvement +6.8% [+3.0, +9.4], Holm p 0.002 → material.
+  hgb H = 1, ridge H = 5, hgb H = 5: no significant difference.
+- **Exploratory:** without own-earnings rows, ridge H = 1 falls to +1.5% [−0.9, +4.6]. The win is mostly the earnings calendar.
+- Calibration good for all models; HAR under-covers on event days. Risk targeting: small differences (ridge 0.235, har 0.244).
+- Recommended next (owner): pre-registered HAR-with-event-dummies vs ridge before any neural model.
